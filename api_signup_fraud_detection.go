@@ -55,6 +55,17 @@ func (r SignupFraudDetectionAPISignupFraudCheckRequest) Execute() (*SignupFraudR
 	return r.ApiService.SignupFraudCheckExecute(r)
 }
 
+func (r SignupFraudDetectionAPISignupFraudCheckRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.SignupFraudCheckExecute(r)
+	return body, localVarHTTPResponse, err
+}
+
 /*
 SignupFraudCheck Signup Fraud Check
 
@@ -135,6 +146,13 @@ func (a *SignupFraudDetectionAPIService) SignupFraudCheckExecute(r SignupFraudDe
 	localVarHTTPResponse, err := a.client.callAPI(req)
 	if err != nil || localVarHTTPResponse == nil {
 		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
 	}
 
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)

@@ -61,6 +61,17 @@ func (r ASNWHOISAPIAsnWhoisRequest) Execute() (*AsnWhoisResponse, *http.Response
 	return r.ApiService.AsnWhoisExecute(r)
 }
 
+func (r ASNWHOISAPIAsnWhoisRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.AsnWhoisExecute(r)
+	return body, localVarHTTPResponse, err
+}
+
 /*
 AsnWhois ASN WHOIS Lookup
 
@@ -146,6 +157,13 @@ func (a *ASNWHOISAPIService) AsnWhoisExecute(r ASNWHOISAPIAsnWhoisRequest) (*Asn
 	localVarHTTPResponse, err := a.client.callAPI(req)
 	if err != nil || localVarHTTPResponse == nil {
 		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
 	}
 
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)

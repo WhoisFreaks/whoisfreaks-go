@@ -69,6 +69,17 @@ func (r GeolocationAPIBulkGeolocationRequest) Execute() ([]GeolocationResponse, 
 	return r.ApiService.BulkGeolocationExecute(r)
 }
 
+func (r GeolocationAPIBulkGeolocationRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.BulkGeolocationExecute(r)
+	return body, localVarHTTPResponse, err
+}
+
 /*
 BulkGeolocation Bulk IP Geolocation
 
@@ -151,6 +162,13 @@ func (a *GeolocationAPIService) BulkGeolocationExecute(r GeolocationAPIBulkGeolo
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -201,6 +219,17 @@ func (r GeolocationAPIGeolocationRequest) Ip(ip string) GeolocationAPIGeolocatio
 
 func (r GeolocationAPIGeolocationRequest) Execute() (*GeolocationResponse, *http.Response, error) {
 	return r.ApiService.GeolocationExecute(r)
+}
+
+func (r GeolocationAPIGeolocationRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.GeolocationExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -282,6 +311,13 @@ func (a *GeolocationAPIService) GeolocationExecute(r GeolocationAPIGeolocationRe
 	localVarHTTPResponse, err := a.client.callAPI(req)
 	if err != nil || localVarHTTPResponse == nil {
 		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
 	}
 
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)

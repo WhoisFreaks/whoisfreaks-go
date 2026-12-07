@@ -153,6 +153,17 @@ func (r DatabasesNewlyRegisteredAPIDbNewlyCctldRequest) Execute() (*os.File, *ht
 	return r.ApiService.DbNewlyCctldExecute(r)
 }
 
+func (r DatabasesNewlyRegisteredAPIDbNewlyCctldRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbNewlyCctldExecute(r)
+	return body, localVarHTTPResponse, err
+}
+
 /*
 DbNewlyCctld Newly Registered ccTLD (CSV)
 
@@ -240,6 +251,13 @@ func (a *DatabasesNewlyRegisteredAPIService) DbNewlyCctldExecute(r DatabasesNewl
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -291,6 +309,17 @@ func (r DatabasesNewlyRegisteredAPIDbNewlyCctldCleanedRequest) Date(date string)
 
 func (r DatabasesNewlyRegisteredAPIDbNewlyCctldCleanedRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.DbNewlyCctldCleanedExecute(r)
+}
+
+func (r DatabasesNewlyRegisteredAPIDbNewlyCctldCleanedRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbNewlyCctldCleanedExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -373,6 +402,13 @@ func (a *DatabasesNewlyRegisteredAPIService) DbNewlyCctldCleanedExecute(r Databa
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -430,6 +466,17 @@ func (r DatabasesNewlyRegisteredAPIDbNewlyCctldJsonRequest) Tlds(tlds string) Da
 
 func (r DatabasesNewlyRegisteredAPIDbNewlyCctldJsonRequest) Execute() ([]string, *http.Response, error) {
 	return r.ApiService.DbNewlyCctldJsonExecute(r)
+}
+
+func (r DatabasesNewlyRegisteredAPIDbNewlyCctldJsonRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbNewlyCctldJsonExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -515,6 +562,13 @@ func (a *DatabasesNewlyRegisteredAPIService) DbNewlyCctldJsonExecute(r Databases
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -566,6 +620,17 @@ func (r DatabasesNewlyRegisteredAPIDbNewlyDnsRequest) Date(date string) Database
 
 func (r DatabasesNewlyRegisteredAPIDbNewlyDnsRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.DbNewlyDnsExecute(r)
+}
+
+func (r DatabasesNewlyRegisteredAPIDbNewlyDnsRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbNewlyDnsExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -648,6 +713,13 @@ func (a *DatabasesNewlyRegisteredAPIService) DbNewlyDnsExecute(r DatabasesNewlyR
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -711,6 +783,17 @@ func (r DatabasesNewlyRegisteredAPIDbNewlyGtldRequest) Tlds(tlds string) Databas
 
 func (r DatabasesNewlyRegisteredAPIDbNewlyGtldRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.DbNewlyGtldExecute(r)
+}
+
+func (r DatabasesNewlyRegisteredAPIDbNewlyGtldRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbNewlyGtldExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -800,6 +883,13 @@ func (a *DatabasesNewlyRegisteredAPIService) DbNewlyGtldExecute(r DatabasesNewly
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -851,6 +941,17 @@ func (r DatabasesNewlyRegisteredAPIDbNewlyGtldCleanedRequest) Date(date string) 
 
 func (r DatabasesNewlyRegisteredAPIDbNewlyGtldCleanedRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.DbNewlyGtldCleanedExecute(r)
+}
+
+func (r DatabasesNewlyRegisteredAPIDbNewlyGtldCleanedRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbNewlyGtldCleanedExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -933,6 +1034,13 @@ func (a *DatabasesNewlyRegisteredAPIService) DbNewlyGtldCleanedExecute(r Databas
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -990,6 +1098,17 @@ func (r DatabasesNewlyRegisteredAPIDbNewlyGtldJsonRequest) Tlds(tlds string) Dat
 
 func (r DatabasesNewlyRegisteredAPIDbNewlyGtldJsonRequest) Execute() ([]string, *http.Response, error) {
 	return r.ApiService.DbNewlyGtldJsonExecute(r)
+}
+
+func (r DatabasesNewlyRegisteredAPIDbNewlyGtldJsonRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbNewlyGtldJsonExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -1073,6 +1192,13 @@ func (a *DatabasesNewlyRegisteredAPIService) DbNewlyGtldJsonExecute(r DatabasesN
 	localVarHTTPResponse, err := a.client.callAPI(req)
 	if err != nil || localVarHTTPResponse == nil {
 		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
 	}
 
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)

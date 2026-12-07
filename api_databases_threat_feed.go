@@ -115,6 +115,17 @@ func (r DatabasesThreatFeedAPIDownloadThreatFeedMalwareRequest) Execute() (*os.F
 	return r.ApiService.DownloadThreatFeedMalwareExecute(r)
 }
 
+func (r DatabasesThreatFeedAPIDownloadThreatFeedMalwareRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DownloadThreatFeedMalwareExecute(r)
+	return body, localVarHTTPResponse, err
+}
+
 /*
 DownloadThreatFeedMalware Download the daily malware threat feed (CSV)
 
@@ -193,6 +204,13 @@ func (a *DatabasesThreatFeedAPIService) DownloadThreatFeedMalwareExecute(r Datab
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -237,6 +255,17 @@ type DatabasesThreatFeedAPIDownloadThreatFeedMalwareSampleRequest struct {
 
 func (r DatabasesThreatFeedAPIDownloadThreatFeedMalwareSampleRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.DownloadThreatFeedMalwareSampleExecute(r)
+}
+
+func (r DatabasesThreatFeedAPIDownloadThreatFeedMalwareSampleRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DownloadThreatFeedMalwareSampleExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -314,6 +343,13 @@ func (a *DatabasesThreatFeedAPIService) DownloadThreatFeedMalwareSampleExecute(r
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -365,6 +401,17 @@ func (r DatabasesThreatFeedAPIDownloadThreatFeedPhishingRequest) Date(date strin
 
 func (r DatabasesThreatFeedAPIDownloadThreatFeedPhishingRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.DownloadThreatFeedPhishingExecute(r)
+}
+
+func (r DatabasesThreatFeedAPIDownloadThreatFeedPhishingRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DownloadThreatFeedPhishingExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -445,6 +492,13 @@ func (a *DatabasesThreatFeedAPIService) DownloadThreatFeedPhishingExecute(r Data
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -489,6 +543,17 @@ type DatabasesThreatFeedAPIDownloadThreatFeedPhishingSampleRequest struct {
 
 func (r DatabasesThreatFeedAPIDownloadThreatFeedPhishingSampleRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.DownloadThreatFeedPhishingSampleExecute(r)
+}
+
+func (r DatabasesThreatFeedAPIDownloadThreatFeedPhishingSampleRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DownloadThreatFeedPhishingSampleExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -566,6 +631,13 @@ func (a *DatabasesThreatFeedAPIService) DownloadThreatFeedPhishingSampleExecute(
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -617,6 +689,17 @@ func (r DatabasesThreatFeedAPIDownloadThreatFeedSpamRequest) Date(date string) D
 
 func (r DatabasesThreatFeedAPIDownloadThreatFeedSpamRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.DownloadThreatFeedSpamExecute(r)
+}
+
+func (r DatabasesThreatFeedAPIDownloadThreatFeedSpamRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DownloadThreatFeedSpamExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -697,6 +780,13 @@ func (a *DatabasesThreatFeedAPIService) DownloadThreatFeedSpamExecute(r Database
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -741,6 +831,17 @@ type DatabasesThreatFeedAPIDownloadThreatFeedSpamSampleRequest struct {
 
 func (r DatabasesThreatFeedAPIDownloadThreatFeedSpamSampleRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.DownloadThreatFeedSpamSampleExecute(r)
+}
+
+func (r DatabasesThreatFeedAPIDownloadThreatFeedSpamSampleRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DownloadThreatFeedSpamSampleExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -816,6 +917,13 @@ func (a *DatabasesThreatFeedAPIService) DownloadThreatFeedSpamSampleExecute(r Da
 	localVarHTTPResponse, err := a.client.callAPI(req)
 	if err != nil || localVarHTTPResponse == nil {
 		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
 	}
 
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)

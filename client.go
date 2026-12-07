@@ -72,6 +72,8 @@ type APIClient struct {
 
 	DatabasesNewlyRegisteredAPI DatabasesNewlyRegisteredAPI
 
+	DatabasesStreamingAPI DatabasesStreamingAPI
+
 	DatabasesSubdomainsAPI DatabasesSubdomainsAPI
 
 	DatabasesThreatFeedAPI DatabasesThreatFeedAPI
@@ -126,6 +128,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.DatabasesIPSecurityAPI = (*DatabasesIPSecurityAPIService)(&c.common)
 	c.DatabasesIPWHOISAPI = (*DatabasesIPWHOISAPIService)(&c.common)
 	c.DatabasesNewlyRegisteredAPI = (*DatabasesNewlyRegisteredAPIService)(&c.common)
+	c.DatabasesStreamingAPI = (*DatabasesStreamingAPIService)(&c.common)
 	c.DatabasesSubdomainsAPI = (*DatabasesSubdomainsAPIService)(&c.common)
 	c.DatabasesThreatFeedAPI = (*DatabasesThreatFeedAPIService)(&c.common)
 	c.DatabasesWHOISAPI = (*DatabasesWHOISAPIService)(&c.common)

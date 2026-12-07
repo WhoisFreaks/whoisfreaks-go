@@ -4,8 +4,81 @@ All URIs are relative to *https://api.whoisfreaks.com*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**SubdomainTyposquatting**](TyposquattingAPI.md#SubdomainTyposquatting) | **Get** /v3.0/subdomains/typos | Subdomain Typosquatting Lookup
 [**Typosquatting**](TyposquattingAPI.md#Typosquatting) | **Get** /v3.0/domain/typos | Typosquatting Lookup
 
+
+
+## SubdomainTyposquatting
+
+> TyposquatSubdomainsResponse SubdomainTyposquatting(ctx).Keyword(keyword).Pattern(pattern).PageToken(pageToken).FetchSize(fetchSize).Execute()
+
+Subdomain Typosquatting Lookup
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/WhoisFreaks/whoisfreaks-go"
+)
+
+func main() {
+	keyword := "paypal" // string | Brand or label to find typo variants for. 3 to 63 characters, letters, digits and hyphens, a single label with no dots, and it cannot start or end with a hyphen. (optional)
+	pattern := "paypa*" // string | Wildcard search string, where '*' matches any characters and '?' matches one. At most 2 wildcards, at least 5 characters besides the wildcards, and no more than 63 characters in total. (optional)
+	pageToken := "pageToken_example" // string | Token from nextPageToken in the previous response, needed from page 2 onward. Send it with the original keyword or pattern. (optional)
+	fetchSize := int32(56) // int32 | Subdomains per page. 100 when the parameter is left out, and values above 10000 are capped at 10000. (optional) (default to 100)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.TyposquattingAPI.SubdomainTyposquatting(context.Background()).Keyword(keyword).Pattern(pattern).PageToken(pageToken).FetchSize(fetchSize).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `TyposquattingAPI.SubdomainTyposquatting``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `SubdomainTyposquatting`: TyposquatSubdomainsResponse
+	fmt.Fprintf(os.Stdout, "Response from `TyposquattingAPI.SubdomainTyposquatting`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiSubdomainTyposquattingRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **keyword** | **string** | Brand or label to find typo variants for. 3 to 63 characters, letters, digits and hyphens, a single label with no dots, and it cannot start or end with a hyphen. | 
+ **pattern** | **string** | Wildcard search string, where &#39;*&#39; matches any characters and &#39;?&#39; matches one. At most 2 wildcards, at least 5 characters besides the wildcards, and no more than 63 characters in total. | 
+ **pageToken** | **string** | Token from nextPageToken in the previous response, needed from page 2 onward. Send it with the original keyword or pattern. | 
+ **fetchSize** | **int32** | Subdomains per page. 100 when the parameter is left out, and values above 10000 are capped at 10000. | [default to 100]
+
+### Return type
+
+[**TyposquatSubdomainsResponse**](TyposquatSubdomainsResponse.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
 
 
 ## Typosquatting

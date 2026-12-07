@@ -70,6 +70,17 @@ func (r DatabasesASNWHOISAPIDbAsnWhoisRequest) Execute() (*os.File, *http.Respon
 	return r.ApiService.DbAsnWhoisExecute(r)
 }
 
+func (r DatabasesASNWHOISAPIDbAsnWhoisRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbAsnWhoisExecute(r)
+	return body, localVarHTTPResponse, err
+}
+
 /*
 DbAsnWhois ASN WHOIS Snapshot
 
@@ -151,6 +162,13 @@ func (a *DatabasesASNWHOISAPIService) DbAsnWhoisExecute(r DatabasesASNWHOISAPIDb
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -195,6 +213,17 @@ type DatabasesASNWHOISAPIDbAsnWhoisStatusRequest struct {
 
 func (r DatabasesASNWHOISAPIDbAsnWhoisStatusRequest) Execute() (*SnapshotStatus, *http.Response, error) {
 	return r.ApiService.DbAsnWhoisStatusExecute(r)
+}
+
+func (r DatabasesASNWHOISAPIDbAsnWhoisStatusRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbAsnWhoisStatusExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -272,6 +301,13 @@ func (a *DatabasesASNWHOISAPIService) DbAsnWhoisStatusExecute(r DatabasesASNWHOI
 	localVarHTTPResponse, err := a.client.callAPI(req)
 	if err != nil || localVarHTTPResponse == nil {
 		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
 	}
 
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)

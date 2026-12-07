@@ -65,7 +65,9 @@ type WHOISAPI interface {
 	WhoisLiveExecute(r WHOISAPIWhoisLiveRequest) (*WhoisResponse, *http.Response, error)
 
 	/*
-	WhoisReverse Reverse WHOIS lookup by keyword
+	WhoisReverse Reverse WHOIS lookup by keyword, email, owner or company
+
+	Find every domain whose WHOIS record carries a keyword, email, owner name or company. Pass exactly one of keyword, email, owner or company. Results are paginated 100 domains per page.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return WHOISAPIWhoisReverseRequest
@@ -99,6 +101,17 @@ func (r WHOISAPIBulkWhoisRequest) Format(format string) WHOISAPIBulkWhoisRequest
 
 func (r WHOISAPIBulkWhoisRequest) Execute() (*BulkWhoisResponse, *http.Response, error) {
 	return r.ApiService.BulkWhoisExecute(r)
+}
+
+func (r WHOISAPIBulkWhoisRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.BulkWhoisExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -189,6 +202,13 @@ func (a *WHOISAPIService) BulkWhoisExecute(r WHOISAPIBulkWhoisRequest) (*BulkWho
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -246,6 +266,17 @@ func (r WHOISAPIWhoisHistoryRequest) Format(format string) WHOISAPIWhoisHistoryR
 
 func (r WHOISAPIWhoisHistoryRequest) Execute() (*WhoisHistoricalResponse, *http.Response, error) {
 	return r.ApiService.WhoisHistoryExecute(r)
+}
+
+func (r WHOISAPIWhoisHistoryRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.WhoisHistoryExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -332,6 +363,13 @@ func (a *WHOISAPIService) WhoisHistoryExecute(r WHOISAPIWhoisHistoryRequest) (*W
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -378,6 +416,17 @@ func (r WHOISAPIWhoisLiveRequest) Format(format string) WHOISAPIWhoisLiveRequest
 
 func (r WHOISAPIWhoisLiveRequest) Execute() (*WhoisResponse, *http.Response, error) {
 	return r.ApiService.WhoisLiveExecute(r)
+}
+
+func (r WHOISAPIWhoisLiveRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.WhoisLiveExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -467,6 +516,13 @@ func (a *WHOISAPIService) WhoisLiveExecute(r WHOISAPIWhoisLiveRequest) (*WhoisRe
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -532,9 +588,14 @@ type WHOISAPIWhoisReverseRequest struct {
 	keyword *string
 	page *int32
 	format *string
+	email *string
+	owner *string
+	company *string
+	mode *string
+	exact *bool
 }
 
-// Keyword to search across WHOIS records
+// Domain keyword to search for. Matches every domain that contains it unless exact is true.
 func (r WHOISAPIWhoisReverseRequest) Keyword(keyword string) WHOISAPIWhoisReverseRequest {
 	r.keyword = &keyword
 	return r
@@ -551,12 +612,55 @@ func (r WHOISAPIWhoisReverseRequest) Format(format string) WHOISAPIWhoisReverseR
 	return r
 }
 
+// Email address in the WHOIS record, matched exactly or as a regex.
+func (r WHOISAPIWhoisReverseRequest) Email(email string) WHOISAPIWhoisReverseRequest {
+	r.email = &email
+	return r
+}
+
+// Owner (registrant) name in the WHOIS record. Matched as a phrase unless exact is true.
+func (r WHOISAPIWhoisReverseRequest) Owner(owner string) WHOISAPIWhoisReverseRequest {
+	r.owner = &owner
+	return r
+}
+
+// Company name in the WHOIS record. Matched as a phrase unless exact is true.
+func (r WHOISAPIWhoisReverseRequest) Company(company string) WHOISAPIWhoisReverseRequest {
+	r.company = &company
+	return r
+}
+
+// default returns each full WHOIS record. mini returns only num, domain_name, create_date, update_date, expiry_date and the registrant&#39;s name, email and company_name.
+func (r WHOISAPIWhoisReverseRequest) Mode(mode string) WHOISAPIWhoisReverseRequest {
+	r.mode = &mode
+	return r
+}
+
+// Set true to match keyword, owner or company exactly. Defaults to false.
+func (r WHOISAPIWhoisReverseRequest) Exact(exact bool) WHOISAPIWhoisReverseRequest {
+	r.exact = &exact
+	return r
+}
+
 func (r WHOISAPIWhoisReverseRequest) Execute() (*ReverseWhoisResponse, *http.Response, error) {
 	return r.ApiService.WhoisReverseExecute(r)
 }
 
+func (r WHOISAPIWhoisReverseRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.WhoisReverseExecute(r)
+	return body, localVarHTTPResponse, err
+}
+
 /*
-WhoisReverse Reverse WHOIS lookup by keyword
+WhoisReverse Reverse WHOIS lookup by keyword, email, owner or company
+
+Find every domain whose WHOIS record carries a keyword, email, owner name or company. Pass exactly one of keyword, email, owner or company. Results are paginated 100 domains per page.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return WHOISAPIWhoisReverseRequest
@@ -588,16 +692,36 @@ func (a *WHOISAPIService) WhoisReverseExecute(r WHOISAPIWhoisReverseRequest) (*R
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
-	if r.keyword == nil {
-		return localVarReturnValue, nil, reportError("keyword is required and must be specified")
-	}
 
-	parameterAddToHeaderOrQuery(localVarQueryParams, "keyword", r.keyword, "form", "")
+	if r.keyword != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "keyword", r.keyword, "form", "")
+	}
 	if r.page != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
 	}
 	if r.format != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "format", r.format, "form", "")
+	}
+	if r.email != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "email", r.email, "form", "")
+	}
+	if r.owner != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "owner", r.owner, "form", "")
+	}
+	if r.company != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "company", r.company, "form", "")
+	}
+	if r.mode != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "mode", r.mode, "form", "")
+	} else {
+		var defaultValue string = "default"
+		r.mode = &defaultValue
+	}
+	if r.exact != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "exact", r.exact, "form", "")
+	} else {
+		var defaultValue bool = false
+		r.exact = &defaultValue
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -638,6 +762,13 @@ func (a *WHOISAPIService) WhoisReverseExecute(r WHOISAPIWhoisReverseRequest) (*R
 	localVarHTTPResponse, err := a.client.callAPI(req)
 	if err != nil || localVarHTTPResponse == nil {
 		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
 	}
 
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)

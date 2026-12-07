@@ -7,7 +7,7 @@ Method | HTTP request | Description
 [**BulkWhois**](WHOISAPI.md#BulkWhois) | **Post** /v2.0/bulkwhois/live | Bulk WHOIS Lookup
 [**WhoisHistory**](WHOISAPI.md#WhoisHistory) | **Get** /v2.0/whois/history | Historical WHOIS records for a domain
 [**WhoisLive**](WHOISAPI.md#WhoisLive) | **Get** /v2.0/whois/live | Live WHOIS Lookup
-[**WhoisReverse**](WHOISAPI.md#WhoisReverse) | **Get** /v2.0/whois/reverse | Reverse WHOIS lookup by keyword
+[**WhoisReverse**](WHOISAPI.md#WhoisReverse) | **Get** /v2.0/whois/reverse | Reverse WHOIS lookup by keyword, email, owner or company
 
 
 
@@ -217,9 +217,11 @@ Name | Type | Description  | Notes
 
 ## WhoisReverse
 
-> ReverseWhoisResponse WhoisReverse(ctx).Keyword(keyword).Page(page).Format(format).Execute()
+> ReverseWhoisResponse WhoisReverse(ctx).Keyword(keyword).Page(page).Format(format).Email(email).Owner(owner).Company(company).Mode(mode).Exact(exact).Execute()
 
-Reverse WHOIS lookup by keyword
+Reverse WHOIS lookup by keyword, email, owner or company
+
+
 
 ### Example
 
@@ -234,13 +236,18 @@ import (
 )
 
 func main() {
-	keyword := "whoisfreaks" // string | Keyword to search across WHOIS records
+	keyword := "whoisfreaks" // string | Domain keyword to search for. Matches every domain that contains it unless exact is true. (optional)
 	page := int32(1) // int32 | Page number (optional)
 	format := "format_example" // string |  (optional)
+	email := "email_example" // string | Email address in the WHOIS record, matched exactly or as a regex. (optional)
+	owner := "owner_example" // string | Owner (registrant) name in the WHOIS record. Matched as a phrase unless exact is true. (optional)
+	company := "company_example" // string | Company name in the WHOIS record. Matched as a phrase unless exact is true. (optional)
+	mode := "mode_example" // string | default returns each full WHOIS record. mini returns only num, domain_name, create_date, update_date, expiry_date and the registrant's name, email and company_name. (optional) (default to "default")
+	exact := true // bool | Set true to match keyword, owner or company exactly. Defaults to false. (optional) (default to false)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.WHOISAPI.WhoisReverse(context.Background()).Keyword(keyword).Page(page).Format(format).Execute()
+	resp, r, err := apiClient.WHOISAPI.WhoisReverse(context.Background()).Keyword(keyword).Page(page).Format(format).Email(email).Owner(owner).Company(company).Mode(mode).Exact(exact).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `WHOISAPI.WhoisReverse``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -261,9 +268,14 @@ Other parameters are passed through a pointer to a apiWhoisReverseRequest struct
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **keyword** | **string** | Keyword to search across WHOIS records | 
+ **keyword** | **string** | Domain keyword to search for. Matches every domain that contains it unless exact is true. | 
  **page** | **int32** | Page number | 
  **format** | **string** |  | 
+ **email** | **string** | Email address in the WHOIS record, matched exactly or as a regex. | 
+ **owner** | **string** | Owner (registrant) name in the WHOIS record. Matched as a phrase unless exact is true. | 
+ **company** | **string** | Company name in the WHOIS record. Matched as a phrase unless exact is true. | 
+ **mode** | **string** | default returns each full WHOIS record. mini returns only num, domain_name, create_date, update_date, expiry_date and the registrant&#39;s name, email and company_name. | [default to &quot;default&quot;]
+ **exact** | **bool** | Set true to match keyword, owner or company exactly. Defaults to false. | [default to false]
 
 ### Return type
 

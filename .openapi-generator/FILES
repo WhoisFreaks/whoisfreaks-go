@@ -13,6 +13,7 @@ api_databases_ip_geolocation.go
 api_databases_ip_security.go
 api_databases_ipwhois.go
 api_databases_newly_registered.go
+api_databases_streaming.go
 api_databases_subdomains.go
 api_databases_threat_feed.go
 api_databases_whois.go
@@ -41,6 +42,7 @@ docs/BulkDnsResponse.md
 docs/BulkDomainAvailabilityRequest.md
 docs/BulkDomainAvailabilityResponse.md
 docs/BulkGeolocationRequest.md
+docs/BulkIpReputationV2Request.md
 docs/BulkWhoisItem.md
 docs/BulkWhoisRequest.md
 docs/BulkWhoisResponse.md
@@ -59,6 +61,7 @@ docs/DatabasesIPGeolocationAPI.md
 docs/DatabasesIPSecurityAPI.md
 docs/DatabasesIPWHOISAPI.md
 docs/DatabasesNewlyRegisteredAPI.md
+docs/DatabasesStreamingAPI.md
 docs/DatabasesSubdomainsAPI.md
 docs/DatabasesThreatFeedAPI.md
 docs/DatabasesWHOISAPI.md
@@ -66,6 +69,7 @@ docs/DateRangeStatus.md
 docs/DgaFeatures.md
 docs/DgaScore.md
 docs/DnsBulkRequest.md
+docs/DnsEntryV22.md
 docs/DnsRecord.md
 docs/DnsResponse.md
 docs/DomainAvailabilityAPI.md
@@ -83,6 +87,7 @@ docs/GeoNetwork.md
 docs/GeolocationAPI.md
 docs/GeolocationResponse.md
 docs/HistoricalDnsResponse.md
+docs/HistoricalDnsResponseV22.md
 docs/IPReputationAPI.md
 docs/IPWHOISAPI.md
 docs/InetNum.md
@@ -105,6 +110,8 @@ docs/ReputationSignal.md
 docs/ReputationSignals.md
 docs/ResellerContact.md
 docs/ReverseDnsResponse.md
+docs/ReverseDnsResponseV22.md
+docs/ReverseDnsResponseV23.md
 docs/ReverseWhoisResponse.md
 docs/RiskCategory.md
 docs/Route.md
@@ -133,6 +140,8 @@ docs/SubdomainsResponse.md
 docs/ThreatFeedStatus.md
 docs/ThreatSource.md
 docs/TrustSignals.md
+docs/TyposquatSubdomain.md
+docs/TyposquatSubdomainsResponse.md
 docs/TyposquattingAPI.md
 docs/TyposquattingDomain.md
 docs/TyposquattingResponse.md
@@ -157,6 +166,7 @@ model_bulk_dns_response.go
 model_bulk_domain_availability_request.go
 model_bulk_domain_availability_response.go
 model_bulk_geolocation_request.go
+model_bulk_ip_reputation_v2_request.go
 model_bulk_whois_item.go
 model_bulk_whois_request.go
 model_bulk_whois_response.go
@@ -170,6 +180,7 @@ model_date_range_status.go
 model_dga_features.go
 model_dga_score.go
 model_dns_bulk_request.go
+model_dns_entry_v2_2.go
 model_dns_record.go
 model_dns_response.go
 model_domain_availability_item.go
@@ -184,6 +195,7 @@ model_geo_company.go
 model_geo_network.go
 model_geolocation_response.go
 model_historical_dns_response.go
+model_historical_dns_response_v2_2.go
 model_inet_num.go
 model_ip_location.go
 model_ip_reputation_response.go
@@ -204,6 +216,8 @@ model_reputation_signal.go
 model_reputation_signals.go
 model_reseller_contact.go
 model_reverse_dns_response.go
+model_reverse_dns_response_v2_2.go
+model_reverse_dns_response_v2_3.go
 model_reverse_whois_response.go
 model_risk_category.go
 model_route.go
@@ -229,6 +243,8 @@ model_subdomains_response.go
 model_threat_feed_status.go
 model_threat_source.go
 model_trust_signals.go
+model_typosquat_subdomain.go
+model_typosquat_subdomains_response.go
 model_typosquatting_domain.go
 model_typosquatting_response.go
 model_update_frequencies.go
@@ -249,6 +265,7 @@ test/api_databases_ip_geolocation_test.go
 test/api_databases_ip_security_test.go
 test/api_databases_ipwhois_test.go
 test/api_databases_newly_registered_test.go
+test/api_databases_streaming_test.go
 test/api_databases_subdomains_test.go
 test/api_databases_threat_feed_test.go
 test/api_databases_whois_test.go

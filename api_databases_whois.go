@@ -85,6 +85,17 @@ func (r DatabasesWHOISAPIDbWhoisDailyRequest) Execute() (*os.File, *http.Respons
 	return r.ApiService.DbWhoisDailyExecute(r)
 }
 
+func (r DatabasesWHOISAPIDbWhoisDailyRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbWhoisDailyExecute(r)
+	return body, localVarHTTPResponse, err
+}
+
 /*
 DbWhoisDaily WHOIS Database Daily
 
@@ -165,6 +176,13 @@ func (a *DatabasesWHOISAPIService) DbWhoisDailyExecute(r DatabasesWHOISAPIDbWhoi
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -216,6 +234,17 @@ func (r DatabasesWHOISAPIDbWhoisMonthlyRequest) Date(date string) DatabasesWHOIS
 
 func (r DatabasesWHOISAPIDbWhoisMonthlyRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.DbWhoisMonthlyExecute(r)
+}
+
+func (r DatabasesWHOISAPIDbWhoisMonthlyRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbWhoisMonthlyExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -298,6 +327,13 @@ func (a *DatabasesWHOISAPIService) DbWhoisMonthlyExecute(r DatabasesWHOISAPIDbWh
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -349,6 +385,17 @@ func (r DatabasesWHOISAPIDbWhoisWeeklyRequest) Date(date string) DatabasesWHOISA
 
 func (r DatabasesWHOISAPIDbWhoisWeeklyRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.DbWhoisWeeklyExecute(r)
+}
+
+func (r DatabasesWHOISAPIDbWhoisWeeklyRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbWhoisWeeklyExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -429,6 +476,13 @@ func (a *DatabasesWHOISAPIService) DbWhoisWeeklyExecute(r DatabasesWHOISAPIDbWho
 	localVarHTTPResponse, err := a.client.callAPI(req)
 	if err != nil || localVarHTTPResponse == nil {
 		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
 	}
 
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)

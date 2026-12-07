@@ -90,7 +90,7 @@ type Configuration struct {
 func NewConfiguration() *Configuration {
 	cfg := &Configuration{
 		DefaultHeader:    make(map[string]string),
-		UserAgent:        "OpenAPI-Generator/0.25.1/go",
+		UserAgent:        "OpenAPI-Generator/0.26.0/go",
 		Debug:            false,
 		Servers:          ServerConfigurations{
 			{
@@ -254,6 +254,174 @@ func NewConfiguration() *Configuration {
 				},
 			},
 			"DatabasesNewlyRegisteredAPIService.DbNewlyGtldJson": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerCctld": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerCctldCleaned": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerCctldCleanedEmail": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerCctldCleanedPhone": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerCctldCleanedSample": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerCctldSample": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerDropped": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerDroppedBacklinks": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerDroppedBacklinksSample": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerDroppedSample": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerExpired": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerExpiredCleaned": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerExpiredCleanedEmail": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerExpiredCleanedPhone": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerExpiredCleanedSample": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerExpiredSample": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerGtld": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerGtldCleaned": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerGtldCleanedEmail": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerGtldCleanedPhone": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerGtldCleanedSample": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamDomainerGtldSample": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamThreatFeedMalware": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamThreatFeedMalwareSample": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamThreatFeedPhishing": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamThreatFeedPhishingSample": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamThreatFeedSpam": {
+				{
+					URL: "https://files.whoisfreaks.com",
+					Description: "No description provided",
+				},
+			},
+			"DatabasesStreamingAPIService.StreamThreatFeedSpamSample": {
 				{
 					URL: "https://files.whoisfreaks.com",
 					Description: "No description provided",

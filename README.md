@@ -252,6 +252,28 @@ All URIs are relative to `https://api.whoisfreaks.com`. Each method links to its
 
 WHOIS, DNS, subdomain, IP, newly registered, expiring and dropped domain databases, plus the phishing, malware and spam threat feeds, are available through the `Databases*` classes. See the [full method list](docs/) for every download and status endpoint.
 
+A download loads the whole file before `Execute()` returns. For large files, `ExecuteStream()` returns the response body unread, so you can copy it straight to disk:
+
+```go
+body, _, err := client.DatabasesWHOISAPI.DbWhoisDaily(ctx).ExecuteStream()
+if err != nil {
+	panic(err)
+}
+defer body.Close()
+
+out, err := os.Create("whois-daily.csv")
+if err != nil {
+	panic(err)
+}
+defer out.Close()
+
+if _, err := io.Copy(out, body); err != nil {
+	panic(err)
+}
+```
+
+`ExecuteStream()` returns API errors the same way `Execute()` does.
+
 ## Requirements
 
 Go 1.18 or later.

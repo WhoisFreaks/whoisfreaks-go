@@ -98,6 +98,17 @@ func (r DatabasesIPGeolocationAPIDbIpCityRequest) Execute() (*os.File, *http.Res
 	return r.ApiService.DbIpCityExecute(r)
 }
 
+func (r DatabasesIPGeolocationAPIDbIpCityRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbIpCityExecute(r)
+	return body, localVarHTTPResponse, err
+}
+
 /*
 DbIpCity IP to City Snapshot
 
@@ -179,6 +190,13 @@ func (a *DatabasesIPGeolocationAPIService) DbIpCityExecute(r DatabasesIPGeolocat
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -223,6 +241,17 @@ type DatabasesIPGeolocationAPIDbIpCityStatusRequest struct {
 
 func (r DatabasesIPGeolocationAPIDbIpCityStatusRequest) Execute() (*SnapshotStatus, *http.Response, error) {
 	return r.ApiService.DbIpCityStatusExecute(r)
+}
+
+func (r DatabasesIPGeolocationAPIDbIpCityStatusRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbIpCityStatusExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -302,6 +331,13 @@ func (a *DatabasesIPGeolocationAPIService) DbIpCityStatusExecute(r DatabasesIPGe
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -352,6 +388,17 @@ func (r DatabasesIPGeolocationAPIDbIpCountryRequest) Date(date string) Databases
 
 func (r DatabasesIPGeolocationAPIDbIpCountryRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.DbIpCountryExecute(r)
+}
+
+func (r DatabasesIPGeolocationAPIDbIpCountryRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbIpCountryExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -435,6 +482,13 @@ func (a *DatabasesIPGeolocationAPIService) DbIpCountryExecute(r DatabasesIPGeolo
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -479,6 +533,17 @@ type DatabasesIPGeolocationAPIDbIpCountryStatusRequest struct {
 
 func (r DatabasesIPGeolocationAPIDbIpCountryStatusRequest) Execute() (*SnapshotStatus, *http.Response, error) {
 	return r.ApiService.DbIpCountryStatusExecute(r)
+}
+
+func (r DatabasesIPGeolocationAPIDbIpCountryStatusRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbIpCountryStatusExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -556,6 +621,13 @@ func (a *DatabasesIPGeolocationAPIService) DbIpCountryStatusExecute(r DatabasesI
 	localVarHTTPResponse, err := a.client.callAPI(req)
 	if err != nil || localVarHTTPResponse == nil {
 		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
 	}
 
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)

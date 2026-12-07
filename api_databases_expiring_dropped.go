@@ -119,6 +119,17 @@ func (r DatabasesExpiringDroppedAPIDbDroppedRequest) Execute() (*os.File, *http.
 	return r.ApiService.DbDroppedExecute(r)
 }
 
+func (r DatabasesExpiringDroppedAPIDbDroppedRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbDroppedExecute(r)
+	return body, localVarHTTPResponse, err
+}
+
 /*
 DbDropped Dropped Domains
 
@@ -203,6 +214,13 @@ func (a *DatabasesExpiringDroppedAPIService) DbDroppedExecute(r DatabasesExpirin
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -260,6 +278,17 @@ func (r DatabasesExpiringDroppedAPIDbDroppedBacklinksRequest) Date(date string) 
 
 func (r DatabasesExpiringDroppedAPIDbDroppedBacklinksRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.DbDroppedBacklinksExecute(r)
+}
+
+func (r DatabasesExpiringDroppedAPIDbDroppedBacklinksRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbDroppedBacklinksExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -345,6 +374,13 @@ func (a *DatabasesExpiringDroppedAPIService) DbDroppedBacklinksExecute(r Databas
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -402,6 +438,17 @@ func (r DatabasesExpiringDroppedAPIDbDroppedJsonRequest) Tlds(tlds string) Datab
 
 func (r DatabasesExpiringDroppedAPIDbDroppedJsonRequest) Execute() ([]string, *http.Response, error) {
 	return r.ApiService.DbDroppedJsonExecute(r)
+}
+
+func (r DatabasesExpiringDroppedAPIDbDroppedJsonRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbDroppedJsonExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -487,6 +534,13 @@ func (a *DatabasesExpiringDroppedAPIService) DbDroppedJsonExecute(r DatabasesExp
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -544,6 +598,17 @@ func (r DatabasesExpiringDroppedAPIDbExpiredRequest) Date(date string) Databases
 
 func (r DatabasesExpiringDroppedAPIDbExpiredRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.DbExpiredExecute(r)
+}
+
+func (r DatabasesExpiringDroppedAPIDbExpiredRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbExpiredExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -630,6 +695,13 @@ func (a *DatabasesExpiringDroppedAPIService) DbExpiredExecute(r DatabasesExpirin
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -681,6 +753,17 @@ func (r DatabasesExpiringDroppedAPIDbExpiredCleanedRequest) Date(date string) Da
 
 func (r DatabasesExpiringDroppedAPIDbExpiredCleanedRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.DbExpiredCleanedExecute(r)
+}
+
+func (r DatabasesExpiringDroppedAPIDbExpiredCleanedRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbExpiredCleanedExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -761,6 +844,13 @@ func (a *DatabasesExpiringDroppedAPIService) DbExpiredCleanedExecute(r Databases
 	localVarHTTPResponse, err := a.client.callAPI(req)
 	if err != nil || localVarHTTPResponse == nil {
 		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
 	}
 
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)

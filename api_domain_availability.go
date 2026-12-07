@@ -82,6 +82,17 @@ func (r DomainAvailabilityAPIBulkDomainAvailabilityV2Request) Execute() (*BulkDo
 	return r.ApiService.BulkDomainAvailabilityV2Execute(r)
 }
 
+func (r DomainAvailabilityAPIBulkDomainAvailabilityV2Request) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.BulkDomainAvailabilityV2Execute(r)
+	return body, localVarHTTPResponse, err
+}
+
 /*
 BulkDomainAvailabilityV2 Bulk Domain Availability Check
 
@@ -171,6 +182,13 @@ func (a *DomainAvailabilityAPIService) BulkDomainAvailabilityV2Execute(r DomainA
 	localVarHTTPResponse, err := a.client.callAPI(req)
 	if err != nil || localVarHTTPResponse == nil {
 		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
 	}
 
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
@@ -266,6 +284,17 @@ func (r DomainAvailabilityAPIDomainAvailabilityV2Request) Format(format string) 
 
 func (r DomainAvailabilityAPIDomainAvailabilityV2Request) Execute() (*DomainAvailabilityResponse, *http.Response, error) {
 	return r.ApiService.DomainAvailabilityV2Execute(r)
+}
+
+func (r DomainAvailabilityAPIDomainAvailabilityV2Request) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DomainAvailabilityV2Execute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -365,6 +394,13 @@ func (a *DomainAvailabilityAPIService) DomainAvailabilityV2Execute(r DomainAvail
 	localVarHTTPResponse, err := a.client.callAPI(req)
 	if err != nil || localVarHTTPResponse == nil {
 		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
 	}
 
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)

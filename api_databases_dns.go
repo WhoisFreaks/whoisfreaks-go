@@ -85,6 +85,17 @@ func (r DatabasesDNSAPIDbDnsDailyRequest) Execute() (*os.File, *http.Response, e
 	return r.ApiService.DbDnsDailyExecute(r)
 }
 
+func (r DatabasesDNSAPIDbDnsDailyRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbDnsDailyExecute(r)
+	return body, localVarHTTPResponse, err
+}
+
 /*
 DbDnsDaily DNS Database Daily
 
@@ -165,6 +176,13 @@ func (a *DatabasesDNSAPIService) DbDnsDailyExecute(r DatabasesDNSAPIDbDnsDailyRe
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -216,6 +234,17 @@ func (r DatabasesDNSAPIDbDnsMonthlyRequest) Date(date string) DatabasesDNSAPIDbD
 
 func (r DatabasesDNSAPIDbDnsMonthlyRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.DbDnsMonthlyExecute(r)
+}
+
+func (r DatabasesDNSAPIDbDnsMonthlyRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbDnsMonthlyExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -298,6 +327,13 @@ func (a *DatabasesDNSAPIService) DbDnsMonthlyExecute(r DatabasesDNSAPIDbDnsMonth
 		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
 	localVarHTTPResponse.Body.Close()
 	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
@@ -349,6 +385,17 @@ func (r DatabasesDNSAPIDbDnsWeeklyRequest) Date(date string) DatabasesDNSAPIDbDn
 
 func (r DatabasesDNSAPIDbDnsWeeklyRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.DbDnsWeeklyExecute(r)
+}
+
+func (r DatabasesDNSAPIDbDnsWeeklyRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DbDnsWeeklyExecute(r)
+	return body, localVarHTTPResponse, err
 }
 
 /*
@@ -429,6 +476,13 @@ func (a *DatabasesDNSAPIService) DbDnsWeeklyExecute(r DatabasesDNSAPIDbDnsWeekly
 	localVarHTTPResponse, err := a.client.callAPI(req)
 	if err != nil || localVarHTTPResponse == nil {
 		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
 	}
 
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)

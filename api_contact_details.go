@@ -70,6 +70,17 @@ func (r ContactDetailsAPIContactDetailsRequest) Execute() (*ContactDetailsRespon
 	return r.ApiService.ContactDetailsExecute(r)
 }
 
+func (r ContactDetailsAPIContactDetailsRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.ContactDetailsExecute(r)
+	return body, localVarHTTPResponse, err
+}
+
 /*
 ContactDetails Contact Details Lookup
 
@@ -158,6 +169,13 @@ func (a *ContactDetailsAPIService) ContactDetailsExecute(r ContactDetailsAPICont
 	localVarHTTPResponse, err := a.client.callAPI(req)
 	if err != nil || localVarHTTPResponse == nil {
 		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
 	}
 
 	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
