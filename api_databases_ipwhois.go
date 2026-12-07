@@ -40,7 +40,7 @@ type DatabasesIPWHOISAPI interface {
 	/*
 	DbIpWhoisStatus IP WHOIS Snapshot Status
 
-	IP WHOIS Snapshot Status. Returns the file/snapshot described by this operation.
+	Latest IP WHOIS snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return DatabasesIPWHOISAPIDbIpWhoisStatusRequest
@@ -229,7 +229,7 @@ func (r DatabasesIPWHOISAPIDbIpWhoisStatusRequest) ExecuteStream() (io.ReadClose
 /*
 DbIpWhoisStatus IP WHOIS Snapshot Status
 
-IP WHOIS Snapshot Status. Returns the file/snapshot described by this operation.
+Latest IP WHOIS snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return DatabasesIPWHOISAPIDbIpWhoisStatusRequest
@@ -278,20 +278,6 @@ func (a *DatabasesIPWHOISAPIService) DbIpWhoisStatusExecute(r DatabasesIPWHOISAP
 	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
-	}
-	if r.ctx != nil {
-		// API Key Authentication
-		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
-			if apiKey, ok := auth["ApiKeyAuth"]; ok {
-				var key string
-				if apiKey.Prefix != "" {
-					key = apiKey.Prefix + " " + apiKey.Key
-				} else {
-					key = apiKey.Key
-				}
-				localVarQueryParams.Add("apiKey", key)
-			}
-		}
 	}
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {

@@ -83,6 +83,8 @@ Name | Type | Description  | Notes
 
 Download a sample of the malware threat feed (CSV)
 
+
+
 ### Example
 
 ```go
@@ -124,7 +126,7 @@ Other parameters are passed through a pointer to a apiDownloadThreatFeedMalwareS
 
 ### Authorization
 
-[ApiKeyAuth](../README.md#ApiKeyAuth)
+No authorization required
 
 ### HTTP request headers
 
@@ -206,6 +208,8 @@ Name | Type | Description  | Notes
 
 Download a sample of the phishing threat feed (CSV)
 
+
+
 ### Example
 
 ```go
@@ -247,7 +251,7 @@ Other parameters are passed through a pointer to a apiDownloadThreatFeedPhishing
 
 ### Authorization
 
-[ApiKeyAuth](../README.md#ApiKeyAuth)
+No authorization required
 
 ### HTTP request headers
 
@@ -329,6 +333,8 @@ Name | Type | Description  | Notes
 
 Download a sample of the spam threat feed (CSV)
 
+
+
 ### Example
 
 ```go
@@ -370,7 +376,7 @@ Other parameters are passed through a pointer to a apiDownloadThreatFeedSpamSamp
 
 ### Authorization
 
-[ApiKeyAuth](../README.md#ApiKeyAuth)
+No authorization required
 
 ### HTTP request headers
 

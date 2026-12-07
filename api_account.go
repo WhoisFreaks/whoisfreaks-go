@@ -53,7 +53,7 @@ type AccountAPI interface {
 	/*
 	RotateApiKey Rotate API Key
 
-	Rotate API Key. Returns the file/snapshot described by this operation.
+	Replaces your API key with a new one. The old key keeps working for 7 more days, and the key cannot be rotated again until then.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AccountAPIRotateApiKeyRequest
@@ -359,7 +359,7 @@ func (r AccountAPIRotateApiKeyRequest) ExecuteStream() (io.ReadCloser, *http.Res
 /*
 RotateApiKey Rotate API Key
 
-Rotate API Key. Returns the file/snapshot described by this operation.
+Replaces your API key with a new one. The old key keeps working for 7 more days, and the key cannot be rotated again until then.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return AccountAPIRotateApiKeyRequest
@@ -451,16 +451,6 @@ func (a *AccountAPIService) RotateApiKeyExecute(r AccountAPIRotateApiKeyRequest)
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
-		}
-		if localVarHTTPResponse.StatusCode == 401 {
-			var v string
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}

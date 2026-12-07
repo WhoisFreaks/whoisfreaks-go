@@ -127,7 +127,7 @@ Other parameters are passed through a pointer to a apiDbIpCityStatusRequest stru
 
 ### Authorization
 
-[ApiKeyAuth](../README.md#ApiKeyAuth)
+No authorization required
 
 ### HTTP request headers
 
@@ -255,7 +255,7 @@ Other parameters are passed through a pointer to a apiDbIpCountryStatusRequest s
 
 ### Authorization
 
-[ApiKeyAuth](../README.md#ApiKeyAuth)
+No authorization required
 
 ### HTTP request headers
 

@@ -125,7 +125,7 @@ Other parameters are passed through a pointer to a apiDbIpWhoisStatusRequest str
 
 ### Authorization
 
-[ApiKeyAuth](../README.md#ApiKeyAuth)
+No authorization required
 
 ### HTTP request headers
 

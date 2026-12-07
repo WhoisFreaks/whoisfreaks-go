@@ -40,7 +40,7 @@ type DatabasesIPGeolocationAPI interface {
 	/*
 	DbIpCityStatus IP to City Snapshot Status
 
-	IP to City Snapshot Status. Returns the file/snapshot described by this operation.
+	Latest IP to city snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return DatabasesIPGeolocationAPIDbIpCityStatusRequest
@@ -68,7 +68,7 @@ type DatabasesIPGeolocationAPI interface {
 	/*
 	DbIpCountryStatus IP to Country Snapshot Status
 
-	IP to Country Snapshot Status. Returns the file/snapshot described by this operation.
+	Latest IP to country snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return DatabasesIPGeolocationAPIDbIpCountryStatusRequest
@@ -257,7 +257,7 @@ func (r DatabasesIPGeolocationAPIDbIpCityStatusRequest) ExecuteStream() (io.Read
 /*
 DbIpCityStatus IP to City Snapshot Status
 
-IP to City Snapshot Status. Returns the file/snapshot described by this operation.
+Latest IP to city snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return DatabasesIPGeolocationAPIDbIpCityStatusRequest
@@ -306,20 +306,6 @@ func (a *DatabasesIPGeolocationAPIService) DbIpCityStatusExecute(r DatabasesIPGe
 	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
-	}
-	if r.ctx != nil {
-		// API Key Authentication
-		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
-			if apiKey, ok := auth["ApiKeyAuth"]; ok {
-				var key string
-				if apiKey.Prefix != "" {
-					key = apiKey.Prefix + " " + apiKey.Key
-				} else {
-					key = apiKey.Key
-				}
-				localVarQueryParams.Add("apiKey", key)
-			}
-		}
 	}
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
@@ -549,7 +535,7 @@ func (r DatabasesIPGeolocationAPIDbIpCountryStatusRequest) ExecuteStream() (io.R
 /*
 DbIpCountryStatus IP to Country Snapshot Status
 
-IP to Country Snapshot Status. Returns the file/snapshot described by this operation.
+Latest IP to country snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return DatabasesIPGeolocationAPIDbIpCountryStatusRequest
@@ -598,20 +584,6 @@ func (a *DatabasesIPGeolocationAPIService) DbIpCountryStatusExecute(r DatabasesI
 	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
-	}
-	if r.ctx != nil {
-		// API Key Authentication
-		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
-			if apiKey, ok := auth["ApiKeyAuth"]; ok {
-				var key string
-				if apiKey.Prefix != "" {
-					key = apiKey.Prefix + " " + apiKey.Key
-				} else {
-					key = apiKey.Key
-				}
-				localVarQueryParams.Add("apiKey", key)
-			}
-		}
 	}
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
