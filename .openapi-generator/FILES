@@ -5,6 +5,7 @@ README.md
 api/openapi.yaml
 api_account.go
 api_asnwhois.go
+api_contact_details.go
 api_databases_asnwhois.go
 api_databases_dns.go
 api_databases_expiring_dropped.go
@@ -21,6 +22,7 @@ api_domain_reputation.go
 api_geolocation.go
 api_ip_reputation.go
 api_ipwhois.go
+api_signup_fraud_detection.go
 api_ssl.go
 api_subdomains.go
 api_typosquatting.go
@@ -42,6 +44,9 @@ docs/BulkGeolocationRequest.md
 docs/BulkWhoisItem.md
 docs/BulkWhoisRequest.md
 docs/BulkWhoisResponse.md
+docs/ContactDetail.md
+docs/ContactDetailsAPI.md
+docs/ContactDetailsResponse.md
 docs/CountryMetadata.md
 docs/Currency.md
 docs/DNSAPI.md
@@ -104,6 +109,15 @@ docs/ReverseWhoisResponse.md
 docs/RiskCategory.md
 docs/Route.md
 docs/SSLAPI.md
+docs/SignupFraudDetectionAPI.md
+docs/SignupFraudDomain.md
+docs/SignupFraudDomainReputation.md
+docs/SignupFraudDomainReputationPivotMatchesInner.md
+docs/SignupFraudEmail.md
+docs/SignupFraudIp.md
+docs/SignupFraudReason.md
+docs/SignupFraudRequest.md
+docs/SignupFraudResponse.md
 docs/SnapshotStatus.md
 docs/SslAlternateNames.md
 docs/SslAuthorityInfo.md
@@ -146,6 +160,8 @@ model_bulk_geolocation_request.go
 model_bulk_whois_item.go
 model_bulk_whois_request.go
 model_bulk_whois_response.go
+model_contact_detail.go
+model_contact_details_response.go
 model_country_metadata.go
 model_currency.go
 model_database_file_status.go
@@ -191,6 +207,14 @@ model_reverse_dns_response.go
 model_reverse_whois_response.go
 model_risk_category.go
 model_route.go
+model_signup_fraud_domain.go
+model_signup_fraud_domain_reputation.go
+model_signup_fraud_domain_reputation_pivot_matches_inner.go
+model_signup_fraud_email.go
+model_signup_fraud_ip.go
+model_signup_fraud_reason.go
+model_signup_fraud_request.go
+model_signup_fraud_response.go
 model_snapshot_status.go
 model_ssl_alternate_names.go
 model_ssl_authority_info.go
@@ -217,6 +241,7 @@ model_whois_role.go
 response.go
 test/api_account_test.go
 test/api_asnwhois_test.go
+test/api_contact_details_test.go
 test/api_databases_asnwhois_test.go
 test/api_databases_dns_test.go
 test/api_databases_expiring_dropped_test.go
@@ -233,6 +258,7 @@ test/api_domain_reputation_test.go
 test/api_geolocation_test.go
 test/api_ip_reputation_test.go
 test/api_ipwhois_test.go
+test/api_signup_fraud_detection_test.go
 test/api_ssl_test.go
 test/api_subdomains_test.go
 test/api_typosquatting_test.go

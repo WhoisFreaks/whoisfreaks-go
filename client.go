@@ -54,6 +54,8 @@ type APIClient struct {
 
 	AccountAPI AccountAPI
 
+	ContactDetailsAPI ContactDetailsAPI
+
 	DNSAPI DNSAPI
 
 	DatabasesASNWHOISAPI DatabasesASNWHOISAPI
@@ -88,6 +90,8 @@ type APIClient struct {
 
 	SSLAPI SSLAPI
 
+	SignupFraudDetectionAPI SignupFraudDetectionAPI
+
 	SubdomainsAPI SubdomainsAPI
 
 	TyposquattingAPI TyposquattingAPI
@@ -113,6 +117,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	// API Services
 	c.ASNWHOISAPI = (*ASNWHOISAPIService)(&c.common)
 	c.AccountAPI = (*AccountAPIService)(&c.common)
+	c.ContactDetailsAPI = (*ContactDetailsAPIService)(&c.common)
 	c.DNSAPI = (*DNSAPIService)(&c.common)
 	c.DatabasesASNWHOISAPI = (*DatabasesASNWHOISAPIService)(&c.common)
 	c.DatabasesDNSAPI = (*DatabasesDNSAPIService)(&c.common)
@@ -130,6 +135,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.IPReputationAPI = (*IPReputationAPIService)(&c.common)
 	c.IPWHOISAPI = (*IPWHOISAPIService)(&c.common)
 	c.SSLAPI = (*SSLAPIService)(&c.common)
+	c.SignupFraudDetectionAPI = (*SignupFraudDetectionAPIService)(&c.common)
 	c.SubdomainsAPI = (*SubdomainsAPIService)(&c.common)
 	c.TyposquattingAPI = (*TyposquattingAPIService)(&c.common)
 	c.WHOISAPI = (*WHOISAPIService)(&c.common)
