@@ -77,6 +77,34 @@ type WHOISAPI interface {
 	// WhoisReverseExecute executes the request
 	//  @return ReverseWhoisResponse
 	WhoisReverseExecute(r WHOISAPIWhoisReverseRequest) (*ReverseWhoisResponse, *http.Response, error)
+
+	/*
+	WhoisReverseCount Count reverse WHOIS matches
+
+	Count the domains a reverse WHOIS search by keyword, email, owner or company would return, without fetching them. Pass exactly one of keyword, email, owner or company. Above 500,000 matches the count is an estimate. 5 credits per call.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return WHOISAPIWhoisReverseCountRequest
+	*/
+	WhoisReverseCount(ctx context.Context) WHOISAPIWhoisReverseCountRequest
+
+	// WhoisReverseCountExecute executes the request
+	//  @return ReverseWhoisCountResponse
+	WhoisReverseCountExecute(r WHOISAPIWhoisReverseCountRequest) (*ReverseWhoisCountResponse, *http.Response, error)
+
+	/*
+	WhoisReverseV3 Reverse WHOIS lookup by email (v3.0)
+
+	Find every domain whose WHOIS contacts carry an email address, from the search index. Results come 50 domains per page; pass nextPageToken from one response as pageToken to get the next page. totalRecords is approximate. 5 credits per page.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return WHOISAPIWhoisReverseV3Request
+	*/
+	WhoisReverseV3(ctx context.Context) WHOISAPIWhoisReverseV3Request
+
+	// WhoisReverseV3Execute executes the request
+	//  @return ReverseWhoisV3Response
+	WhoisReverseV3Execute(r WHOISAPIWhoisReverseV3Request) (*ReverseWhoisV3Response, *http.Response, error)
 }
 
 // WHOISAPIService WHOISAPI service
@@ -782,6 +810,425 @@ func (a *WHOISAPIService) WhoisReverseExecute(r WHOISAPIWhoisReverseRequest) (*R
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type WHOISAPIWhoisReverseCountRequest struct {
+	ctx context.Context
+	ApiService WHOISAPI
+	keyword *string
+	email *string
+	owner *string
+	company *string
+	mode *string
+	exact *bool
+	includes *string
+	format *string
+}
+
+// Domain keyword to search for. Matches every domain that contains it unless exact is true.
+func (r WHOISAPIWhoisReverseCountRequest) Keyword(keyword string) WHOISAPIWhoisReverseCountRequest {
+	r.keyword = &keyword
+	return r
+}
+
+// Email address in the WHOIS record, matched exactly or with * as a wildcard.
+func (r WHOISAPIWhoisReverseCountRequest) Email(email string) WHOISAPIWhoisReverseCountRequest {
+	r.email = &email
+	return r
+}
+
+// Owner (registrant) name in the WHOIS record. Matched as a phrase unless exact is true.
+func (r WHOISAPIWhoisReverseCountRequest) Owner(owner string) WHOISAPIWhoisReverseCountRequest {
+	r.owner = &owner
+	return r
+}
+
+// Company name in the WHOIS record. Matched as a phrase unless exact is true.
+func (r WHOISAPIWhoisReverseCountRequest) Company(company string) WHOISAPIWhoisReverseCountRequest {
+	r.company = &company
+	return r
+}
+
+// Count with the same matching as the default or mini reverse WHOIS mode. In mini mode an email search looks in the registrant contact only.
+func (r WHOISAPIWhoisReverseCountRequest) Mode(mode string) WHOISAPIWhoisReverseCountRequest {
+	r.mode = &mode
+	return r
+}
+
+// Set true to match keyword, owner or company exactly. Defaults to false.
+func (r WHOISAPIWhoisReverseCountRequest) Exact(exact bool) WHOISAPIWhoisReverseCountRequest {
+	r.exact = &exact
+	return r
+}
+
+// Contact types an email search looks in: a comma-separated list of registrant, technical, admin and billing, or all. Defaults to registrant. Not available with mode&#x3D;mini.
+func (r WHOISAPIWhoisReverseCountRequest) Includes(includes string) WHOISAPIWhoisReverseCountRequest {
+	r.includes = &includes
+	return r
+}
+
+func (r WHOISAPIWhoisReverseCountRequest) Format(format string) WHOISAPIWhoisReverseCountRequest {
+	r.format = &format
+	return r
+}
+
+func (r WHOISAPIWhoisReverseCountRequest) Execute() (*ReverseWhoisCountResponse, *http.Response, error) {
+	return r.ApiService.WhoisReverseCountExecute(r)
+}
+
+func (r WHOISAPIWhoisReverseCountRequest) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.WhoisReverseCountExecute(r)
+	return body, localVarHTTPResponse, err
+}
+
+/*
+WhoisReverseCount Count reverse WHOIS matches
+
+Count the domains a reverse WHOIS search by keyword, email, owner or company would return, without fetching them. Pass exactly one of keyword, email, owner or company. Above 500,000 matches the count is an estimate. 5 credits per call.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return WHOISAPIWhoisReverseCountRequest
+*/
+func (a *WHOISAPIService) WhoisReverseCount(ctx context.Context) WHOISAPIWhoisReverseCountRequest {
+	return WHOISAPIWhoisReverseCountRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return ReverseWhoisCountResponse
+func (a *WHOISAPIService) WhoisReverseCountExecute(r WHOISAPIWhoisReverseCountRequest) (*ReverseWhoisCountResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *ReverseWhoisCountResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "WHOISAPIService.WhoisReverseCount")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v2.0/whois/reverse/count"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	if r.keyword != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "keyword", r.keyword, "form", "")
+	}
+	if r.email != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "email", r.email, "form", "")
+	}
+	if r.owner != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "owner", r.owner, "form", "")
+	}
+	if r.company != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "company", r.company, "form", "")
+	}
+	if r.mode != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "mode", r.mode, "form", "")
+	} else {
+		var defaultValue string = "default"
+		r.mode = &defaultValue
+	}
+	if r.exact != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "exact", r.exact, "form", "")
+	} else {
+		var defaultValue bool = false
+		r.exact = &defaultValue
+	}
+	if r.includes != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "includes", r.includes, "form", "")
+	} else {
+		var defaultValue string = "registrant"
+		r.includes = &defaultValue
+	}
+	if r.format != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "format", r.format, "form", "")
+	} else {
+		var defaultValue string = "json"
+		r.format = &defaultValue
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["ApiKeyAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarQueryParams.Add("apiKey", key)
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type WHOISAPIWhoisReverseV3Request struct {
+	ctx context.Context
+	ApiService WHOISAPI
+	email *string
+	includes *string
+	pageToken *string
+	format *string
+}
+
+// Email address to search for, matched exactly or with * as a wildcard.
+func (r WHOISAPIWhoisReverseV3Request) Email(email string) WHOISAPIWhoisReverseV3Request {
+	r.email = &email
+	return r
+}
+
+// Contact types an email search looks in: a comma-separated list of registrant, technical, admin and billing, or all. Defaults to registrant.
+func (r WHOISAPIWhoisReverseV3Request) Includes(includes string) WHOISAPIWhoisReverseV3Request {
+	r.includes = &includes
+	return r
+}
+
+// nextPageToken from the previous response. Leave out for the first page.
+func (r WHOISAPIWhoisReverseV3Request) PageToken(pageToken string) WHOISAPIWhoisReverseV3Request {
+	r.pageToken = &pageToken
+	return r
+}
+
+func (r WHOISAPIWhoisReverseV3Request) Format(format string) WHOISAPIWhoisReverseV3Request {
+	r.format = &format
+	return r
+}
+
+func (r WHOISAPIWhoisReverseV3Request) Execute() (*ReverseWhoisV3Response, *http.Response, error) {
+	return r.ApiService.WhoisReverseV3Execute(r)
+}
+
+func (r WHOISAPIWhoisReverseV3Request) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.WhoisReverseV3Execute(r)
+	return body, localVarHTTPResponse, err
+}
+
+/*
+WhoisReverseV3 Reverse WHOIS lookup by email (v3.0)
+
+Find every domain whose WHOIS contacts carry an email address, from the search index. Results come 50 domains per page; pass nextPageToken from one response as pageToken to get the next page. totalRecords is approximate. 5 credits per page.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return WHOISAPIWhoisReverseV3Request
+*/
+func (a *WHOISAPIService) WhoisReverseV3(ctx context.Context) WHOISAPIWhoisReverseV3Request {
+	return WHOISAPIWhoisReverseV3Request{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return ReverseWhoisV3Response
+func (a *WHOISAPIService) WhoisReverseV3Execute(r WHOISAPIWhoisReverseV3Request) (*ReverseWhoisV3Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *ReverseWhoisV3Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "WHOISAPIService.WhoisReverseV3")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v3.0/whois/reverse"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.email == nil {
+		return localVarReturnValue, nil, reportError("email is required and must be specified")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "email", r.email, "form", "")
+	if r.includes != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "includes", r.includes, "form", "")
+	} else {
+		var defaultValue string = "registrant"
+		r.includes = &defaultValue
+	}
+	if r.pageToken != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pageToken", r.pageToken, "form", "")
+	}
+	if r.format != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "format", r.format, "form", "")
+	} else {
+		var defaultValue string = "json"
+		r.format = &defaultValue
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["ApiKeyAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarQueryParams.Add("apiKey", key)
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}

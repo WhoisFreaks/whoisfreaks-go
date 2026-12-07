@@ -8,6 +8,8 @@ Method | HTTP request | Description
 [**WhoisHistory**](WHOISAPI.md#WhoisHistory) | **Get** /v2.0/whois/history | Historical WHOIS records for a domain
 [**WhoisLive**](WHOISAPI.md#WhoisLive) | **Get** /v2.0/whois/live | Live WHOIS Lookup
 [**WhoisReverse**](WHOISAPI.md#WhoisReverse) | **Get** /v2.0/whois/reverse | Reverse WHOIS lookup by keyword, email, owner or company
+[**WhoisReverseCount**](WHOISAPI.md#WhoisReverseCount) | **Get** /v2.0/whois/reverse/count | Count reverse WHOIS matches
+[**WhoisReverseV3**](WHOISAPI.md#WhoisReverseV3) | **Get** /v3.0/whois/reverse | Reverse WHOIS lookup by email (v3.0)
 
 
 
@@ -280,6 +282,158 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ReverseWhoisResponse**](ReverseWhoisResponse.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## WhoisReverseCount
+
+> ReverseWhoisCountResponse WhoisReverseCount(ctx).Keyword(keyword).Email(email).Owner(owner).Company(company).Mode(mode).Exact(exact).Includes(includes).Format(format).Execute()
+
+Count reverse WHOIS matches
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/WhoisFreaks/whoisfreaks-go"
+)
+
+func main() {
+	keyword := "whoisfreaks" // string | Domain keyword to search for. Matches every domain that contains it unless exact is true. (optional)
+	email := "email_example" // string | Email address in the WHOIS record, matched exactly or with * as a wildcard. (optional)
+	owner := "owner_example" // string | Owner (registrant) name in the WHOIS record. Matched as a phrase unless exact is true. (optional)
+	company := "company_example" // string | Company name in the WHOIS record. Matched as a phrase unless exact is true. (optional)
+	mode := "mode_example" // string | Count with the same matching as the default or mini reverse WHOIS mode. In mini mode an email search looks in the registrant contact only. (optional) (default to "default")
+	exact := true // bool | Set true to match keyword, owner or company exactly. Defaults to false. (optional) (default to false)
+	includes := "includes_example" // string | Contact types an email search looks in: a comma-separated list of registrant, technical, admin and billing, or all. Defaults to registrant. Not available with mode=mini. (optional) (default to "registrant")
+	format := "format_example" // string |  (optional) (default to "json")
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.WHOISAPI.WhoisReverseCount(context.Background()).Keyword(keyword).Email(email).Owner(owner).Company(company).Mode(mode).Exact(exact).Includes(includes).Format(format).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `WHOISAPI.WhoisReverseCount``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `WhoisReverseCount`: ReverseWhoisCountResponse
+	fmt.Fprintf(os.Stdout, "Response from `WHOISAPI.WhoisReverseCount`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiWhoisReverseCountRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **keyword** | **string** | Domain keyword to search for. Matches every domain that contains it unless exact is true. | 
+ **email** | **string** | Email address in the WHOIS record, matched exactly or with * as a wildcard. | 
+ **owner** | **string** | Owner (registrant) name in the WHOIS record. Matched as a phrase unless exact is true. | 
+ **company** | **string** | Company name in the WHOIS record. Matched as a phrase unless exact is true. | 
+ **mode** | **string** | Count with the same matching as the default or mini reverse WHOIS mode. In mini mode an email search looks in the registrant contact only. | [default to &quot;default&quot;]
+ **exact** | **bool** | Set true to match keyword, owner or company exactly. Defaults to false. | [default to false]
+ **includes** | **string** | Contact types an email search looks in: a comma-separated list of registrant, technical, admin and billing, or all. Defaults to registrant. Not available with mode&#x3D;mini. | [default to &quot;registrant&quot;]
+ **format** | **string** |  | [default to &quot;json&quot;]
+
+### Return type
+
+[**ReverseWhoisCountResponse**](ReverseWhoisCountResponse.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## WhoisReverseV3
+
+> ReverseWhoisV3Response WhoisReverseV3(ctx).Email(email).Includes(includes).PageToken(pageToken).Format(format).Execute()
+
+Reverse WHOIS lookup by email (v3.0)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/WhoisFreaks/whoisfreaks-go"
+)
+
+func main() {
+	email := "admin@example.com" // string | Email address to search for, matched exactly or with * as a wildcard.
+	includes := "includes_example" // string | Contact types an email search looks in: a comma-separated list of registrant, technical, admin and billing, or all. Defaults to registrant. (optional) (default to "registrant")
+	pageToken := "pageToken_example" // string | nextPageToken from the previous response. Leave out for the first page. (optional)
+	format := "format_example" // string |  (optional) (default to "json")
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.WHOISAPI.WhoisReverseV3(context.Background()).Email(email).Includes(includes).PageToken(pageToken).Format(format).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `WHOISAPI.WhoisReverseV3``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `WhoisReverseV3`: ReverseWhoisV3Response
+	fmt.Fprintf(os.Stdout, "Response from `WHOISAPI.WhoisReverseV3`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiWhoisReverseV3Request struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **email** | **string** | Email address to search for, matched exactly or with * as a wildcard. | 
+ **includes** | **string** | Contact types an email search looks in: a comma-separated list of registrant, technical, admin and billing, or all. Defaults to registrant. | [default to &quot;registrant&quot;]
+ **pageToken** | **string** | nextPageToken from the previous response. Leave out for the first page. | 
+ **format** | **string** |  | [default to &quot;json&quot;]
+
+### Return type
+
+[**ReverseWhoisV3Response**](ReverseWhoisV3Response.md)
 
 ### Authorization
 

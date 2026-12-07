@@ -70,4 +70,28 @@ func Test_whoisfreaks_WHOISAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test WHOISAPIService WhoisReverseCount", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		resp, httpRes, err := apiClient.WHOISAPI.WhoisReverseCount(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test WHOISAPIService WhoisReverseV3", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		resp, httpRes, err := apiClient.WHOISAPI.WhoisReverseV3(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 }

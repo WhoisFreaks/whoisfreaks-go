@@ -49,6 +49,7 @@ docs/BulkWhoisResponse.md
 docs/ContactDetail.md
 docs/ContactDetailsAPI.md
 docs/ContactDetailsResponse.md
+docs/ContactV3.md
 docs/CountryMetadata.md
 docs/Currency.md
 docs/DNSAPI.md
@@ -79,6 +80,7 @@ docs/DomainReputationAPI.md
 docs/DomainReputationInput.md
 docs/DomainReputationResponse.md
 docs/EligibilityInfo.md
+docs/EligibilityInfoV3.md
 docs/ErrorResponse.md
 docs/EvidenceSummary.md
 docs/GeoAsn.md
@@ -102,6 +104,7 @@ docs/NewlyStatus.md
 docs/PersonalInformation.md
 docs/PivotMatch.md
 docs/RegistrarInformation.md
+docs/RegistrarInformationV3.md
 docs/RegistryData.md
 docs/RelatedIoc.md
 docs/ReputationIndicators.md
@@ -109,10 +112,13 @@ docs/ReputationIntelligence.md
 docs/ReputationSignal.md
 docs/ReputationSignals.md
 docs/ResellerContact.md
+docs/ResellerContactV3.md
 docs/ReverseDnsResponse.md
 docs/ReverseDnsResponseV22.md
 docs/ReverseDnsResponseV23.md
+docs/ReverseWhoisCountResponse.md
 docs/ReverseWhoisResponse.md
+docs/ReverseWhoisV3Response.md
 docs/RiskCategory.md
 docs/Route.md
 docs/SSLAPI.md
@@ -133,6 +139,7 @@ docs/SslCertificatePolicy.md
 docs/SslExtensionsInfo.md
 docs/SslPublicKeyInfo.md
 docs/SslResponse.md
+docs/SslResponseV2.md
 docs/SslUnitInfo.md
 docs/Subdomain.md
 docs/SubdomainsAPI.md
@@ -151,6 +158,7 @@ docs/WhoisHistoricalItem.md
 docs/WhoisHistoricalResponse.md
 docs/WhoisOrganization.md
 docs/WhoisPerson.md
+docs/WhoisRecordV3.md
 docs/WhoisResponse.md
 docs/WhoisRole.md
 git_push.sh
@@ -172,6 +180,7 @@ model_bulk_whois_request.go
 model_bulk_whois_response.go
 model_contact_detail.go
 model_contact_details_response.go
+model_contact_v3.go
 model_country_metadata.go
 model_currency.go
 model_database_file_status.go
@@ -188,6 +197,7 @@ model_domain_availability_response.go
 model_domain_reputation_input.go
 model_domain_reputation_response.go
 model_eligibility_info.go
+model_eligibility_info_v3.go
 model_error_response.go
 model_evidence_summary.go
 model_geo_asn.go
@@ -208,6 +218,7 @@ model_newly_status.go
 model_personal_information.go
 model_pivot_match.go
 model_registrar_information.go
+model_registrar_information_v3.go
 model_registry_data.go
 model_related_ioc.go
 model_reputation_indicators.go
@@ -215,10 +226,13 @@ model_reputation_intelligence.go
 model_reputation_signal.go
 model_reputation_signals.go
 model_reseller_contact.go
+model_reseller_contact_v3.go
 model_reverse_dns_response.go
 model_reverse_dns_response_v2_2.go
 model_reverse_dns_response_v2_3.go
+model_reverse_whois_count_response.go
 model_reverse_whois_response.go
+model_reverse_whois_v3_response.go
 model_risk_category.go
 model_route.go
 model_signup_fraud_domain.go
@@ -237,6 +251,7 @@ model_ssl_certificate_policy.go
 model_ssl_extensions_info.go
 model_ssl_public_key_info.go
 model_ssl_response.go
+model_ssl_response_v2.go
 model_ssl_unit_info.go
 model_subdomain.go
 model_subdomains_response.go
@@ -252,6 +267,7 @@ model_whois_historical_item.go
 model_whois_historical_response.go
 model_whois_organization.go
 model_whois_person.go
+model_whois_record_v3.go
 model_whois_response.go
 model_whois_role.go
 response.go
