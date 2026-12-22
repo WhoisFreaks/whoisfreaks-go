@@ -37,6 +37,20 @@ type DomainAvailabilityAPI interface {
 	BulkDomainAvailabilityV2Execute(r DomainAvailabilityAPIBulkDomainAvailabilityV2Request) (*BulkDomainAvailabilityResponse, *http.Response, error)
 
 	/*
+	BulkDomainAvailabilityV3 Bulk Domain Availability Check with Lifecycle Stage (v3.0)
+
+	Two bulk modes. Mode 1: POST domainNames array. Mode 2: POST tld array plus domain query param. Max 100 domains per request. Same request as v2.0; each UNAVAILABLE domain also returns lifecycle_stage, expiry_date and domain_status. 1 credit per domain checked.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return DomainAvailabilityAPIBulkDomainAvailabilityV3Request
+	*/
+	BulkDomainAvailabilityV3(ctx context.Context) DomainAvailabilityAPIBulkDomainAvailabilityV3Request
+
+	// BulkDomainAvailabilityV3Execute executes the request
+	//  @return BulkDomainAvailabilityResponseV3
+	BulkDomainAvailabilityV3Execute(r DomainAvailabilityAPIBulkDomainAvailabilityV3Request) (*BulkDomainAvailabilityResponseV3, *http.Response, error)
+
+	/*
 	DomainAvailabilityV2 Domain Availability Check with Suggestions
 
 	Check availability of a single domain and optionally get suggestions across multiple TLDs. 1 credit per domain checked. sug=false checks only the queried domain; sug=true returns up to `count` (max 100) TLD suggestions.
@@ -49,6 +63,20 @@ type DomainAvailabilityAPI interface {
 	// DomainAvailabilityV2Execute executes the request
 	//  @return DomainAvailabilityResponse
 	DomainAvailabilityV2Execute(r DomainAvailabilityAPIDomainAvailabilityV2Request) (*DomainAvailabilityResponse, *http.Response, error)
+
+	/*
+	DomainAvailabilityV3 Domain Availability Check with Lifecycle Stage (v3.0)
+
+	Check availability of a single domain and optionally get suggestions across multiple TLDs. Same request as v2.0; for each UNAVAILABLE domain v3.0 also returns lifecycle_stage, expiry_date and domain_status from the live WHOIS lookup, at the same credit cost. 1 credit per domain checked. sug=false checks only the queried domain; sug=true returns up to `count` (max 100) TLD suggestions.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return DomainAvailabilityAPIDomainAvailabilityV3Request
+	*/
+	DomainAvailabilityV3(ctx context.Context) DomainAvailabilityAPIDomainAvailabilityV3Request
+
+	// DomainAvailabilityV3Execute executes the request
+	//  @return DomainAvailabilityResponseV3
+	DomainAvailabilityV3Execute(r DomainAvailabilityAPIDomainAvailabilityV3Request) (*DomainAvailabilityResponseV3, *http.Response, error)
 }
 
 // DomainAvailabilityAPIService DomainAvailabilityAPI service
@@ -124,6 +152,202 @@ func (a *DomainAvailabilityAPIService) BulkDomainAvailabilityV2Execute(r DomainA
 	}
 
 	localVarPath := localBasePath + "/v2.0/domain/availability"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.bulkDomainAvailabilityRequest == nil {
+		return localVarReturnValue, nil, reportError("bulkDomainAvailabilityRequest is required and must be specified")
+	}
+
+	if r.domain != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "domain", r.domain, "form", "")
+	}
+	if r.format != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "format", r.format, "form", "")
+	} else {
+		var defaultValue string = "json"
+		r.format = &defaultValue
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.bulkDomainAvailabilityRequest
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["ApiKeyAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarQueryParams.Add("apiKey", key)
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type DomainAvailabilityAPIBulkDomainAvailabilityV3Request struct {
+	ctx context.Context
+	ApiService DomainAvailabilityAPI
+	bulkDomainAvailabilityRequest *BulkDomainAvailabilityRequest
+	domain *string
+	format *string
+}
+
+func (r DomainAvailabilityAPIBulkDomainAvailabilityV3Request) BulkDomainAvailabilityRequest(bulkDomainAvailabilityRequest BulkDomainAvailabilityRequest) DomainAvailabilityAPIBulkDomainAvailabilityV3Request {
+	r.bulkDomainAvailabilityRequest = &bulkDomainAvailabilityRequest
+	return r
+}
+
+// Required for TLD-mode bulk check (base domain).
+func (r DomainAvailabilityAPIBulkDomainAvailabilityV3Request) Domain(domain string) DomainAvailabilityAPIBulkDomainAvailabilityV3Request {
+	r.domain = &domain
+	return r
+}
+
+func (r DomainAvailabilityAPIBulkDomainAvailabilityV3Request) Format(format string) DomainAvailabilityAPIBulkDomainAvailabilityV3Request {
+	r.format = &format
+	return r
+}
+
+func (r DomainAvailabilityAPIBulkDomainAvailabilityV3Request) Execute() (*BulkDomainAvailabilityResponseV3, *http.Response, error) {
+	return r.ApiService.BulkDomainAvailabilityV3Execute(r)
+}
+
+func (r DomainAvailabilityAPIBulkDomainAvailabilityV3Request) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.BulkDomainAvailabilityV3Execute(r)
+	return body, localVarHTTPResponse, err
+}
+
+/*
+BulkDomainAvailabilityV3 Bulk Domain Availability Check with Lifecycle Stage (v3.0)
+
+Two bulk modes. Mode 1: POST domainNames array. Mode 2: POST tld array plus domain query param. Max 100 domains per request. Same request as v2.0; each UNAVAILABLE domain also returns lifecycle_stage, expiry_date and domain_status. 1 credit per domain checked.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return DomainAvailabilityAPIBulkDomainAvailabilityV3Request
+*/
+func (a *DomainAvailabilityAPIService) BulkDomainAvailabilityV3(ctx context.Context) DomainAvailabilityAPIBulkDomainAvailabilityV3Request {
+	return DomainAvailabilityAPIBulkDomainAvailabilityV3Request{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return BulkDomainAvailabilityResponseV3
+func (a *DomainAvailabilityAPIService) BulkDomainAvailabilityV3Execute(r DomainAvailabilityAPIBulkDomainAvailabilityV3Request) (*BulkDomainAvailabilityResponseV3, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *BulkDomainAvailabilityResponseV3
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainAvailabilityAPIService.BulkDomainAvailabilityV3")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v3.0/domain/availability"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -328,6 +552,218 @@ func (a *DomainAvailabilityAPIService) DomainAvailabilityV2Execute(r DomainAvail
 	}
 
 	localVarPath := localBasePath + "/v2.0/domain/availability"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.domain == nil {
+		return localVarReturnValue, nil, reportError("domain is required and must be specified")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "domain", r.domain, "form", "")
+	if r.sug != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "sug", r.sug, "form", "")
+	} else {
+		var defaultValue bool = false
+		r.sug = &defaultValue
+	}
+	if r.count != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "count", r.count, "form", "")
+	} else {
+		var defaultValue int32 = 5
+		r.count = &defaultValue
+	}
+	if r.format != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "format", r.format, "form", "")
+	} else {
+		var defaultValue string = "json"
+		r.format = &defaultValue
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["ApiKeyAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarQueryParams.Add("apiKey", key)
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type DomainAvailabilityAPIDomainAvailabilityV3Request struct {
+	ctx context.Context
+	ApiService DomainAvailabilityAPI
+	domain *string
+	sug *bool
+	count *int32
+	format *string
+}
+
+// The domain name to check
+func (r DomainAvailabilityAPIDomainAvailabilityV3Request) Domain(domain string) DomainAvailabilityAPIDomainAvailabilityV3Request {
+	r.domain = &domain
+	return r
+}
+
+// Whether to return TLD suggestions alongside the queried domain.
+func (r DomainAvailabilityAPIDomainAvailabilityV3Request) Sug(sug bool) DomainAvailabilityAPIDomainAvailabilityV3Request {
+	r.sug = &sug
+	return r
+}
+
+// Number of TLD suggestions to return when sug&#x3D;true, from 5 to 100. A value below 5 is treated as 5.
+func (r DomainAvailabilityAPIDomainAvailabilityV3Request) Count(count int32) DomainAvailabilityAPIDomainAvailabilityV3Request {
+	r.count = &count
+	return r
+}
+
+func (r DomainAvailabilityAPIDomainAvailabilityV3Request) Format(format string) DomainAvailabilityAPIDomainAvailabilityV3Request {
+	r.format = &format
+	return r
+}
+
+func (r DomainAvailabilityAPIDomainAvailabilityV3Request) Execute() (*DomainAvailabilityResponseV3, *http.Response, error) {
+	return r.ApiService.DomainAvailabilityV3Execute(r)
+}
+
+func (r DomainAvailabilityAPIDomainAvailabilityV3Request) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DomainAvailabilityV3Execute(r)
+	return body, localVarHTTPResponse, err
+}
+
+/*
+DomainAvailabilityV3 Domain Availability Check with Lifecycle Stage (v3.0)
+
+Check availability of a single domain and optionally get suggestions across multiple TLDs. Same request as v2.0; for each UNAVAILABLE domain v3.0 also returns lifecycle_stage, expiry_date and domain_status from the live WHOIS lookup, at the same credit cost. 1 credit per domain checked. sug=false checks only the queried domain; sug=true returns up to `count` (max 100) TLD suggestions.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return DomainAvailabilityAPIDomainAvailabilityV3Request
+*/
+func (a *DomainAvailabilityAPIService) DomainAvailabilityV3(ctx context.Context) DomainAvailabilityAPIDomainAvailabilityV3Request {
+	return DomainAvailabilityAPIDomainAvailabilityV3Request{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return DomainAvailabilityResponseV3
+func (a *DomainAvailabilityAPIService) DomainAvailabilityV3Execute(r DomainAvailabilityAPIDomainAvailabilityV3Request) (*DomainAvailabilityResponseV3, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *DomainAvailabilityResponseV3
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainAvailabilityAPIService.DomainAvailabilityV3")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v3.0/domain/availability"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}

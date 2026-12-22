@@ -41,6 +41,7 @@ docs/AsnWhoisResponse.md
 docs/BulkDnsResponse.md
 docs/BulkDomainAvailabilityRequest.md
 docs/BulkDomainAvailabilityResponse.md
+docs/BulkDomainAvailabilityResponseV3.md
 docs/BulkGeolocationRequest.md
 docs/BulkIpReputationV2Request.md
 docs/BulkWhoisItem.md
@@ -75,7 +76,9 @@ docs/DnsRecord.md
 docs/DnsResponse.md
 docs/DomainAvailabilityAPI.md
 docs/DomainAvailabilityItem.md
+docs/DomainAvailabilityItemV3.md
 docs/DomainAvailabilityResponse.md
+docs/DomainAvailabilityResponseV3.md
 docs/DomainReputationAPI.md
 docs/DomainReputationInput.md
 docs/DomainReputationResponse.md
@@ -173,6 +176,7 @@ model_asn_whois_response.go
 model_bulk_dns_response.go
 model_bulk_domain_availability_request.go
 model_bulk_domain_availability_response.go
+model_bulk_domain_availability_response_v3.go
 model_bulk_geolocation_request.go
 model_bulk_ip_reputation_v2_request.go
 model_bulk_whois_item.go
@@ -193,7 +197,9 @@ model_dns_entry_v2_2.go
 model_dns_record.go
 model_dns_response.go
 model_domain_availability_item.go
+model_domain_availability_item_v3.go
 model_domain_availability_response.go
+model_domain_availability_response_v3.go
 model_domain_reputation_input.go
 model_domain_reputation_response.go
 model_eligibility_info.go

@@ -18,7 +18,7 @@ import (
 // checks if the BulkDomainAvailabilityRequest type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &BulkDomainAvailabilityRequest{}
 
-// BulkDomainAvailabilityRequest Request body for POST /v2.0/domain/availability. Use domainNames OR tld.
+// BulkDomainAvailabilityRequest Request body for POST /v2.0 and /v3.0/domain/availability. Use domainNames OR tld.
 type BulkDomainAvailabilityRequest struct {
 	// Mode 1: list of full domain names. Cannot be used with tld.
 	DomainNames []string `json:"domainNames,omitempty"`
