@@ -79,6 +79,20 @@ type DNSAPI interface {
 	DnsHistoricalV23Execute(r DNSAPIDnsHistoricalV23Request) (*HistoricalDnsResponseV22, *http.Response, error)
 
 	/*
+	DnsHistoricalV24 Historical DNS Lookup (v2.4)
+
+	Every record carries its own firstSeen and lastSeen. An entry still groups the records last seen on the same day, and its firstSeen is the earliest one among them. Up to v2.3 only the entry had dates, so records that shared a last seen day also shared one firstSeen. A name without history and a page after the last one both return HTTP 404. 2 credits per page (100 records/page).
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return DNSAPIDnsHistoricalV24Request
+	*/
+	DnsHistoricalV24(ctx context.Context) DNSAPIDnsHistoricalV24Request
+
+	// DnsHistoricalV24Execute executes the request
+	//  @return HistoricalDnsResponseV24
+	DnsHistoricalV24Execute(r DNSAPIDnsHistoricalV24Request) (*HistoricalDnsResponseV24, *http.Response, error)
+
+	/*
 	DnsLive Live DNS Lookup
 
 	Real-time DNS record lookup. 1 credit per query.
@@ -133,6 +147,20 @@ type DNSAPI interface {
 	// DnsReverseV23Execute executes the request
 	//  @return ReverseDnsResponseV23
 	DnsReverseV23Execute(r DNSAPIDnsReverseV23Request) (*ReverseDnsResponseV23, *http.Response, error)
+
+	/*
+	DnsReverseV24 Reverse DNS Lookup (v2.4)
+
+	Same search as /v2.3/dns/reverse. Every record carries its own firstSeen and lastSeen, and the dates of an entry span all of its records. The total still stops at 10,000 and totalRecordsCapped reports whether it did. A search without matches and a page after the last one both return HTTP 404. 5 credits per page.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return DNSAPIDnsReverseV24Request
+	*/
+	DnsReverseV24(ctx context.Context) DNSAPIDnsReverseV24Request
+
+	// DnsReverseV24Execute executes the request
+	//  @return ReverseDnsResponseV24
+	DnsReverseV24Execute(r DNSAPIDnsReverseV24Request) (*ReverseDnsResponseV24, *http.Response, error)
 }
 
 // DNSAPIService DNSAPI service
@@ -144,6 +172,8 @@ type DNSAPIDnsBulkRequest struct {
 	type_ *string
 	dnsBulkRequest *DnsBulkRequest
 	format *string
+	cnameDepth *int32
+	isAuthoritative *bool
 }
 
 func (r DNSAPIDnsBulkRequest) Type_(type_ string) DNSAPIDnsBulkRequest {
@@ -158,6 +188,18 @@ func (r DNSAPIDnsBulkRequest) DnsBulkRequest(dnsBulkRequest DnsBulkRequest) DNSA
 
 func (r DNSAPIDnsBulkRequest) Format(format string) DNSAPIDnsBulkRequest {
 	r.format = &format
+	return r
+}
+
+// How many CNAME links to follow before returning the records they point at, from 0 (the default) to 15. Any other value is refused with 400. Even at 0, a normal lookup also returns the addresses at the end of an alias chain. Set isAuthoritative&#x3D;true to leave them out. Note the spelling: the single lookup endpoint names this cnameDepth.
+func (r DNSAPIDnsBulkRequest) CnameDepth(cnameDepth int32) DNSAPIDnsBulkRequest {
+	r.cnameDepth = &cnameDepth
+	return r
+}
+
+// Set true to read the records from each zone&#39;s own nameservers instead of a recursive resolver, so every TTL is the zone&#39;s full value rather than what is left of a cached copy. A name that is an alias into another zone then returns its CNAME and no address; pass cname_depth to follow it. Answers read this way are not added to the DNS history database.
+func (r DNSAPIDnsBulkRequest) IsAuthoritative(isAuthoritative bool) DNSAPIDnsBulkRequest {
+	r.isAuthoritative = &isAuthoritative
 	return r
 }
 
@@ -224,6 +266,18 @@ func (a *DNSAPIService) DnsBulkExecute(r DNSAPIDnsBulkRequest) (*BulkDnsResponse
 	} else {
 		var defaultValue string = "json"
 		r.format = &defaultValue
+	}
+	if r.cnameDepth != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "cname_depth", r.cnameDepth, "form", "")
+	} else {
+		var defaultValue int32 = 0
+		r.cnameDepth = &defaultValue
+	}
+	if r.isAuthoritative != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "isAuthoritative", r.isAuthoritative, "form", "")
+	} else {
+		var defaultValue bool = false
+		r.isAuthoritative = &defaultValue
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
@@ -514,7 +568,7 @@ func (r DNSAPIDnsHistoricalV22Request) DomainName(domainName string) DNSAPIDnsHi
 	return r
 }
 
-// Comma separated DNS record types to return, for example A,MX,TXT. Defaults to all.
+// all, or a comma separated list of A, AAAA, NS, MX, CNAME, TXT, SPF and SOA. A request without it is refused with 400.
 func (r DNSAPIDnsHistoricalV22Request) Type_(type_ string) DNSAPIDnsHistoricalV22Request {
 	r.type_ = &type_
 	return r
@@ -725,7 +779,7 @@ func (r DNSAPIDnsHistoricalV23Request) DomainName(domainName string) DNSAPIDnsHi
 	return r
 }
 
-// Comma separated DNS record types to return, for example A,MX,TXT. Defaults to all.
+// all, or a comma separated list of A, AAAA, NS, MX, CNAME, TXT, SPF and SOA. A request without it is refused with 400.
 func (r DNSAPIDnsHistoricalV23Request) Type_(type_ string) DNSAPIDnsHistoricalV23Request {
 	r.type_ = &type_
 	return r
@@ -930,6 +984,239 @@ func (a *DNSAPIService) DnsHistoricalV23Execute(r DNSAPIDnsHistoricalV23Request)
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type DNSAPIDnsHistoricalV24Request struct {
+	ctx context.Context
+	ApiService DNSAPI
+	domainName *string
+	type_ *string
+	page *int32
+	sort *string
+	sortBy *string
+	format *string
+}
+
+// Domain to look up.
+func (r DNSAPIDnsHistoricalV24Request) DomainName(domainName string) DNSAPIDnsHistoricalV24Request {
+	r.domainName = &domainName
+	return r
+}
+
+// all, or a comma separated list of A, AAAA, NS, MX, CNAME, TXT, SPF and SOA. A request without it is refused with 400.
+func (r DNSAPIDnsHistoricalV24Request) Type_(type_ string) DNSAPIDnsHistoricalV24Request {
+	r.type_ = &type_
+	return r
+}
+
+// Page of results to return. Defaults to 1.
+func (r DNSAPIDnsHistoricalV24Request) Page(page int32) DNSAPIDnsHistoricalV24Request {
+	r.page = &page
+	return r
+}
+
+// Sort direction. Omit to leave the results unsorted.
+func (r DNSAPIDnsHistoricalV24Request) Sort(sort string) DNSAPIDnsHistoricalV24Request {
+	r.sort = &sort
+	return r
+}
+
+// Field to sort on. Only applies when sort is given.
+func (r DNSAPIDnsHistoricalV24Request) SortBy(sortBy string) DNSAPIDnsHistoricalV24Request {
+	r.sortBy = &sortBy
+	return r
+}
+
+func (r DNSAPIDnsHistoricalV24Request) Format(format string) DNSAPIDnsHistoricalV24Request {
+	r.format = &format
+	return r
+}
+
+func (r DNSAPIDnsHistoricalV24Request) Execute() (*HistoricalDnsResponseV24, *http.Response, error) {
+	return r.ApiService.DnsHistoricalV24Execute(r)
+}
+
+func (r DNSAPIDnsHistoricalV24Request) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DnsHistoricalV24Execute(r)
+	return body, localVarHTTPResponse, err
+}
+
+/*
+DnsHistoricalV24 Historical DNS Lookup (v2.4)
+
+Every record carries its own firstSeen and lastSeen. An entry still groups the records last seen on the same day, and its firstSeen is the earliest one among them. Up to v2.3 only the entry had dates, so records that shared a last seen day also shared one firstSeen. A name without history and a page after the last one both return HTTP 404. 2 credits per page (100 records/page).
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return DNSAPIDnsHistoricalV24Request
+*/
+func (a *DNSAPIService) DnsHistoricalV24(ctx context.Context) DNSAPIDnsHistoricalV24Request {
+	return DNSAPIDnsHistoricalV24Request{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return HistoricalDnsResponseV24
+func (a *DNSAPIService) DnsHistoricalV24Execute(r DNSAPIDnsHistoricalV24Request) (*HistoricalDnsResponseV24, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *HistoricalDnsResponseV24
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAPIService.DnsHistoricalV24")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v2.4/dns/historical"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.domainName == nil {
+		return localVarReturnValue, nil, reportError("domainName is required and must be specified")
+	}
+	if r.type_ == nil {
+		return localVarReturnValue, nil, reportError("type_ is required and must be specified")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "domainName", r.domainName, "form", "")
+	parameterAddToHeaderOrQuery(localVarQueryParams, "type", r.type_, "form", "")
+	if r.page != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
+	} else {
+		var defaultValue int32 = 1
+		r.page = &defaultValue
+	}
+	if r.sort != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "sort", r.sort, "form", "")
+	}
+	if r.sortBy != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "sortBy", r.sortBy, "form", "")
+	} else {
+		var defaultValue string = "lastSeen"
+		r.sortBy = &defaultValue
+	}
+	if r.format != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "format", r.format, "form", "")
+	} else {
+		var defaultValue string = "json"
+		r.format = &defaultValue
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["ApiKeyAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarQueryParams.Add("apiKey", key)
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 408 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type DNSAPIDnsLiveRequest struct {
 	ctx context.Context
 	ApiService DNSAPI
@@ -937,9 +1224,12 @@ type DNSAPIDnsLiveRequest struct {
 	domainName *string
 	ipAddress *string
 	format *string
+	cnameDepth *int32
+	relativeRecords *bool
+	isAuthoritative *bool
 }
 
-// all or comma-separated: A,MX,NS,TXT,SOA,SPF,AAAA,CNAME
+// all, or a comma separated list of A, AAAA, NS, MX, CNAME, TXT, SPF and SOA. A request without it is refused with 400.
 func (r DNSAPIDnsLiveRequest) Type_(type_ string) DNSAPIDnsLiveRequest {
 	r.type_ = &type_
 	return r
@@ -958,6 +1248,24 @@ func (r DNSAPIDnsLiveRequest) IpAddress(ipAddress string) DNSAPIDnsLiveRequest {
 
 func (r DNSAPIDnsLiveRequest) Format(format string) DNSAPIDnsLiveRequest {
 	r.format = &format
+	return r
+}
+
+// How many CNAME links to follow before returning the records they point at, from 0 (the default) to 15. Any other value is refused with 400. Even at 0, a normal lookup also returns the addresses at the end of an alias chain. Set relativeRecords&#x3D;false or isAuthoritative&#x3D;true to leave them out.
+func (r DNSAPIDnsLiveRequest) CnameDepth(cnameDepth int32) DNSAPIDnsLiveRequest {
+	r.cnameDepth = &cnameDepth
+	return r
+}
+
+// Keeps the records picked up for other names along the way, such as a CNAME target&#39;s own records. Set false to return only the records whose name is the queried domain itself. PTR records are kept either way.
+func (r DNSAPIDnsLiveRequest) RelativeRecords(relativeRecords bool) DNSAPIDnsLiveRequest {
+	r.relativeRecords = &relativeRecords
+	return r
+}
+
+// Set true to read the records from the zone&#39;s own nameservers instead of a recursive resolver, so every TTL is the zone&#39;s full value rather than what is left of a cached copy. A name that is an alias into another zone then returns its CNAME and no address, because that is all the zone holds: pass cnameDepth to follow it. Answers read this way are not added to the DNS history database.
+func (r DNSAPIDnsLiveRequest) IsAuthoritative(isAuthoritative bool) DNSAPIDnsLiveRequest {
+	r.isAuthoritative = &isAuthoritative
 	return r
 }
 
@@ -1027,6 +1335,24 @@ func (a *DNSAPIService) DnsLiveExecute(r DNSAPIDnsLiveRequest) (*DnsResponse, *h
 	} else {
 		var defaultValue string = "json"
 		r.format = &defaultValue
+	}
+	if r.cnameDepth != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "cnameDepth", r.cnameDepth, "form", "")
+	} else {
+		var defaultValue int32 = 0
+		r.cnameDepth = &defaultValue
+	}
+	if r.relativeRecords != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "relativeRecords", r.relativeRecords, "form", "")
+	} else {
+		var defaultValue bool = true
+		r.relativeRecords = &defaultValue
+	}
+	if r.isAuthoritative != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "isAuthoritative", r.isAuthoritative, "form", "")
+	} else {
+		var defaultValue bool = false
+		r.isAuthoritative = &defaultValue
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -1135,7 +1461,7 @@ type DNSAPIDnsReverseRequest struct {
 	sort *string
 }
 
-// IP, CIDR, or record value
+// What to search for; what fits depends on type. For a and aaaa, an IP address or a CIDR range, from /16 to /32 for IPv4 and from /64 to /128 for IPv6. For ns, mx and cname, a host name. For txt and spf, the text of the record. For soa, the contact mailbox (the admin field) written as a host name, such as hostmaster.example.com, not the name server.
 func (r DNSAPIDnsReverseRequest) Value(value string) DNSAPIDnsReverseRequest {
 	r.value = &value
 	return r
@@ -1345,7 +1671,7 @@ type DNSAPIDnsReverseV22Request struct {
 	format *string
 }
 
-// IP, CIDR, or record value
+// What to search for; what fits depends on type. For a and aaaa, an IP address or a CIDR range, from /16 to /32 for IPv4 and from /64 to /128 for IPv6. For ns, mx and cname, a host name. For txt and spf, the text of the record. For soa, the contact mailbox (the admin field) written as a host name, such as hostmaster.example.com, not the name server.
 func (r DNSAPIDnsReverseV22Request) Value(value string) DNSAPIDnsReverseV22Request {
 	r.value = &value
 	return r
@@ -1569,7 +1895,7 @@ type DNSAPIDnsReverseV23Request struct {
 	format *string
 }
 
-// IP, CIDR, or record value
+// What to search for; what fits depends on type. For a and aaaa, an IP address or a CIDR range, from /16 to /32 for IPv4 and from /64 to /128 for IPv6. For ns, mx and cname, a host name. For txt and spf, the text of the record. For soa, the contact mailbox (the admin field) written as a host name, such as hostmaster.example.com, not the name server.
 func (r DNSAPIDnsReverseV23Request) Value(value string) DNSAPIDnsReverseV23Request {
 	r.value = &value
 	return r
@@ -1755,6 +2081,252 @@ func (a *DNSAPIService) DnsReverseV23Execute(r DNSAPIDnsReverseV23Request) (*Rev
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 408 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type DNSAPIDnsReverseV24Request struct {
+	ctx context.Context
+	ApiService DNSAPI
+	value *string
+	type_ *string
+	exact *bool
+	page *int32
+	sort *string
+	sortBy *string
+	format *string
+}
+
+// What to search for; what fits depends on type. For a and aaaa, an IP address or a CIDR range, from /16 to /32 for IPv4 and from /64 to /128 for IPv6. For ns, mx and cname, a host name. For txt and spf, the text of the record. For soa, the contact mailbox (the admin field) written as a host name, such as hostmaster.example.com, not the name server.
+func (r DNSAPIDnsReverseV24Request) Value(value string) DNSAPIDnsReverseV24Request {
+	r.value = &value
+	return r
+}
+
+// DNS record type to search by.
+func (r DNSAPIDnsReverseV24Request) Type_(type_ string) DNSAPIDnsReverseV24Request {
+	r.type_ = &type_
+	return r
+}
+
+// Set true to match value exactly. Defaults to false, where value is treated as a pattern and &#39;*&#39; matches any characters. Ignored for A and AAAA records, which always match the IP.
+func (r DNSAPIDnsReverseV24Request) Exact(exact bool) DNSAPIDnsReverseV24Request {
+	r.exact = &exact
+	return r
+}
+
+// Page of results to return. Defaults to 1.
+func (r DNSAPIDnsReverseV24Request) Page(page int32) DNSAPIDnsReverseV24Request {
+	r.page = &page
+	return r
+}
+
+// Sort direction. Omit to leave the results unsorted.
+func (r DNSAPIDnsReverseV24Request) Sort(sort string) DNSAPIDnsReverseV24Request {
+	r.sort = &sort
+	return r
+}
+
+// Field to sort on. Only applies when sort is given.
+func (r DNSAPIDnsReverseV24Request) SortBy(sortBy string) DNSAPIDnsReverseV24Request {
+	r.sortBy = &sortBy
+	return r
+}
+
+func (r DNSAPIDnsReverseV24Request) Format(format string) DNSAPIDnsReverseV24Request {
+	r.format = &format
+	return r
+}
+
+func (r DNSAPIDnsReverseV24Request) Execute() (*ReverseDnsResponseV24, *http.Response, error) {
+	return r.ApiService.DnsReverseV24Execute(r)
+}
+
+func (r DNSAPIDnsReverseV24Request) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.DnsReverseV24Execute(r)
+	return body, localVarHTTPResponse, err
+}
+
+/*
+DnsReverseV24 Reverse DNS Lookup (v2.4)
+
+Same search as /v2.3/dns/reverse. Every record carries its own firstSeen and lastSeen, and the dates of an entry span all of its records. The total still stops at 10,000 and totalRecordsCapped reports whether it did. A search without matches and a page after the last one both return HTTP 404. 5 credits per page.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return DNSAPIDnsReverseV24Request
+*/
+func (a *DNSAPIService) DnsReverseV24(ctx context.Context) DNSAPIDnsReverseV24Request {
+	return DNSAPIDnsReverseV24Request{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return ReverseDnsResponseV24
+func (a *DNSAPIService) DnsReverseV24Execute(r DNSAPIDnsReverseV24Request) (*ReverseDnsResponseV24, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *ReverseDnsResponseV24
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DNSAPIService.DnsReverseV24")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v2.4/dns/reverse"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.value == nil {
+		return localVarReturnValue, nil, reportError("value is required and must be specified")
+	}
+	if r.type_ == nil {
+		return localVarReturnValue, nil, reportError("type_ is required and must be specified")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "value", r.value, "form", "")
+	parameterAddToHeaderOrQuery(localVarQueryParams, "type", r.type_, "form", "")
+	if r.exact != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "exact", r.exact, "form", "")
+	} else {
+		var defaultValue bool = false
+		r.exact = &defaultValue
+	}
+	if r.page != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
+	} else {
+		var defaultValue int32 = 1
+		r.page = &defaultValue
+	}
+	if r.sort != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "sort", r.sort, "form", "")
+	}
+	if r.sortBy != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "sortBy", r.sortBy, "form", "")
+	} else {
+		var defaultValue string = "lastSeen"
+		r.sortBy = &defaultValue
+	}
+	if r.format != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "format", r.format, "form", "")
+	} else {
+		var defaultValue string = "json"
+		r.format = &defaultValue
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["ApiKeyAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarQueryParams.Add("apiKey", key)
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 408 {
 			var v ErrorResponse

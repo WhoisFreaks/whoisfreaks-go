@@ -70,6 +70,18 @@ func Test_whoisfreaks_DNSAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test DNSAPIService DnsHistoricalV24", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		resp, httpRes, err := apiClient.DNSAPI.DnsHistoricalV24(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test DNSAPIService DnsLive", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -111,6 +123,18 @@ func Test_whoisfreaks_DNSAPIService(t *testing.T) {
 		t.Skip("skip test")  // remove to run test
 
 		resp, httpRes, err := apiClient.DNSAPI.DnsReverseV23(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test DNSAPIService DnsReverseV24", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		resp, httpRes, err := apiClient.DNSAPI.DnsReverseV24(context.Background()).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)
