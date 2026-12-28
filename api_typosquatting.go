@@ -277,6 +277,7 @@ type TyposquattingAPITyposquattingRequest struct {
 	keyword *string
 	pattern *string
 	pageToken *string
+	includeCombos *bool
 }
 
 func (r TyposquattingAPITyposquattingRequest) Keyword(keyword string) TyposquattingAPITyposquattingRequest {
@@ -291,6 +292,12 @@ func (r TyposquattingAPITyposquattingRequest) Pattern(pattern string) Typosquatt
 
 func (r TyposquattingAPITyposquattingRequest) PageToken(pageToken string) TyposquattingAPITyposquattingRequest {
 	r.pageToken = &pageToken
+	return r
+}
+
+// Set true to also return registered domains whose name starts with the keyword, such as googlepay.net for google. Works only with keyword and is ignored with pattern. Send it again with pageToken on every page.
+func (r TyposquattingAPITyposquattingRequest) IncludeCombos(includeCombos bool) TyposquattingAPITyposquattingRequest {
+	r.includeCombos = &includeCombos
 	return r
 }
 
@@ -353,6 +360,12 @@ func (a *TyposquattingAPIService) TyposquattingExecute(r TyposquattingAPITyposqu
 	}
 	if r.pageToken != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "pageToken", r.pageToken, "form", "")
+	}
+	if r.includeCombos != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "includeCombos", r.includeCombos, "form", "")
+	} else {
+		var defaultValue bool = false
+		r.includeCombos = &defaultValue
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}

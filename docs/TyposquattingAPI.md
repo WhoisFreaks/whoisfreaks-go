@@ -83,7 +83,7 @@ Name | Type | Description  | Notes
 
 ## Typosquatting
 
-> TyposquattingResponse Typosquatting(ctx).Keyword(keyword).Pattern(pattern).PageToken(pageToken).Execute()
+> TyposquattingResponse Typosquatting(ctx).Keyword(keyword).Pattern(pattern).PageToken(pageToken).IncludeCombos(includeCombos).Execute()
 
 Typosquatting Lookup
 
@@ -105,10 +105,11 @@ func main() {
 	keyword := "whoisfreaks" // string |  (optional)
 	pattern := "whois*" // string |  (optional)
 	pageToken := "pageToken_example" // string |  (optional)
+	includeCombos := true // bool | Set true to also return registered domains whose name starts with the keyword, such as googlepay.net for google. Works only with keyword and is ignored with pattern. Send it again with pageToken on every page. (optional) (default to false)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.TyposquattingAPI.Typosquatting(context.Background()).Keyword(keyword).Pattern(pattern).PageToken(pageToken).Execute()
+	resp, r, err := apiClient.TyposquattingAPI.Typosquatting(context.Background()).Keyword(keyword).Pattern(pattern).PageToken(pageToken).IncludeCombos(includeCombos).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `TyposquattingAPI.Typosquatting``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -132,6 +133,7 @@ Name | Type | Description  | Notes
  **keyword** | **string** |  | 
  **pattern** | **string** |  | 
  **pageToken** | **string** |  | 
+ **includeCombos** | **bool** | Set true to also return registered domains whose name starts with the keyword, such as googlepay.net for google. Works only with keyword and is ignored with pattern. Send it again with pageToken on every page. | [default to false]
 
 ### Return type
 
