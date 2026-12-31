@@ -158,7 +158,9 @@ docs/TyposquatSubdomain.md
 docs/TyposquatSubdomainsResponse.md
 docs/TyposquattingAPI.md
 docs/TyposquattingDomain.md
+docs/TyposquattingDomainV31.md
 docs/TyposquattingResponse.md
+docs/TyposquattingResponseV31.md
 docs/UpdateFrequencies.md
 docs/WHOISAPI.md
 docs/WhoisHistoricalItem.md
@@ -275,7 +277,9 @@ model_trust_signals.go
 model_typosquat_subdomain.go
 model_typosquat_subdomains_response.go
 model_typosquatting_domain.go
+model_typosquatting_domain_v3_1.go
 model_typosquatting_response.go
+model_typosquatting_response_v3_1.go
 model_update_frequencies.go
 model_whois_historical_item.go
 model_whois_historical_response.go

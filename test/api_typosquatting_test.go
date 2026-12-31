@@ -46,4 +46,16 @@ func Test_whoisfreaks_TyposquattingAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test TyposquattingAPIService TyposquattingV31", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		resp, httpRes, err := apiClient.TyposquattingAPI.TyposquattingV31(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 }

@@ -229,6 +229,7 @@ All URIs are relative to `https://api.whoisfreaks.com`. Each method links to its
 | DomainAvailabilityAPI | [BulkDomainAvailabilityV2](docs/DomainAvailabilityAPI.md#bulkdomainavailabilityv2) | POST /v2.0/domain/availability | Bulk Domain Availability Check |
 | DomainAvailabilityAPI | [DomainAvailabilityV2](docs/DomainAvailabilityAPI.md#domainavailabilityv2) | GET /v2.0/domain/availability | Domain Availability Check with Suggestions |
 | TyposquattingAPI | [Typosquatting](docs/TyposquattingAPI.md#typosquatting) | GET /v3.0/domain/typos | Typosquatting Lookup |
+| TyposquattingAPI | [TyposquattingV31](docs/TyposquattingAPI.md#typosquattingv31) | GET /v3.1/domain/typos | Typosquatting Lookup with Variant Type (v3.1) |
 | DomainReputationAPI | [DomainReputation](docs/DomainReputationAPI.md#domainreputation) | GET /v1/domain/security | Domain Reputation Lookup |
 
 ### IP geolocation and reputation

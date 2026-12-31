@@ -49,6 +49,20 @@ type TyposquattingAPI interface {
 	// TyposquattingExecute executes the request
 	//  @return TyposquattingResponse
 	TyposquattingExecute(r TyposquattingAPITyposquattingRequest) (*TyposquattingResponse, *http.Response, error)
+
+	/*
+	TyposquattingV31 Typosquatting Lookup with Variant Type (v3.1)
+
+	Find registered domains that look like a brand. Same request, results and price as v3.0; v3.1 also returns variantType for each domain, which says what kind of lookalike it is. Pass either keyword or pattern, not both. 5 credits per page.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return TyposquattingAPITyposquattingV31Request
+	*/
+	TyposquattingV31(ctx context.Context) TyposquattingAPITyposquattingV31Request
+
+	// TyposquattingV31Execute executes the request
+	//  @return TyposquattingResponseV31
+	TyposquattingV31Execute(r TyposquattingAPITyposquattingV31Request) (*TyposquattingResponseV31, *http.Response, error)
 }
 
 // TyposquattingAPIService TyposquattingAPI service
@@ -347,6 +361,201 @@ func (a *TyposquattingAPIService) TyposquattingExecute(r TyposquattingAPITyposqu
 	}
 
 	localVarPath := localBasePath + "/v3.0/domain/typos"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	if r.keyword != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "keyword", r.keyword, "form", "")
+	}
+	if r.pattern != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pattern", r.pattern, "form", "")
+	}
+	if r.pageToken != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pageToken", r.pageToken, "form", "")
+	}
+	if r.includeCombos != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "includeCombos", r.includeCombos, "form", "")
+	} else {
+		var defaultValue bool = false
+		r.includeCombos = &defaultValue
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["ApiKeyAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarQueryParams.Add("apiKey", key)
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if r.ctx != nil && localVarHTTPResponse.StatusCode < 300 {
+		if streamTarget, ok := r.ctx.Value(streamBodyKey{}).(*io.ReadCloser); ok {
+			*streamTarget = localVarHTTPResponse.Body
+			return localVarReturnValue, localVarHTTPResponse, nil
+		}
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type TyposquattingAPITyposquattingV31Request struct {
+	ctx context.Context
+	ApiService TyposquattingAPI
+	keyword *string
+	pattern *string
+	pageToken *string
+	includeCombos *bool
+}
+
+// Brand or label to find lookalike domains for. Pass either keyword or pattern, not both.
+func (r TyposquattingAPITyposquattingV31Request) Keyword(keyword string) TyposquattingAPITyposquattingV31Request {
+	r.keyword = &keyword
+	return r
+}
+
+// Wildcard search string, where &#39;*&#39; matches any characters. Pass either keyword or pattern, not both.
+func (r TyposquattingAPITyposquattingV31Request) Pattern(pattern string) TyposquattingAPITyposquattingV31Request {
+	r.pattern = &pattern
+	return r
+}
+
+// Token from nextPageToken in the previous response, needed from page 2 onward. Send it with the original keyword or pattern, and send includeCombos again if the first request used it.
+func (r TyposquattingAPITyposquattingV31Request) PageToken(pageToken string) TyposquattingAPITyposquattingV31Request {
+	r.pageToken = &pageToken
+	return r
+}
+
+// Set true to also return registered domains whose name starts with the keyword, such as googlepay.net for google. Works only with keyword and is ignored with pattern. Send it again with pageToken on every page.
+func (r TyposquattingAPITyposquattingV31Request) IncludeCombos(includeCombos bool) TyposquattingAPITyposquattingV31Request {
+	r.includeCombos = &includeCombos
+	return r
+}
+
+func (r TyposquattingAPITyposquattingV31Request) Execute() (*TyposquattingResponseV31, *http.Response, error) {
+	return r.ApiService.TyposquattingV31Execute(r)
+}
+
+func (r TyposquattingAPITyposquattingV31Request) ExecuteStream() (io.ReadCloser, *http.Response, error) {
+	var body io.ReadCloser
+	ctx := r.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	r.ctx = context.WithValue(ctx, streamBodyKey{}, &body)
+	_, localVarHTTPResponse, err := r.ApiService.TyposquattingV31Execute(r)
+	return body, localVarHTTPResponse, err
+}
+
+/*
+TyposquattingV31 Typosquatting Lookup with Variant Type (v3.1)
+
+Find registered domains that look like a brand. Same request, results and price as v3.0; v3.1 also returns variantType for each domain, which says what kind of lookalike it is. Pass either keyword or pattern, not both. 5 credits per page.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return TyposquattingAPITyposquattingV31Request
+*/
+func (a *TyposquattingAPIService) TyposquattingV31(ctx context.Context) TyposquattingAPITyposquattingV31Request {
+	return TyposquattingAPITyposquattingV31Request{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return TyposquattingResponseV31
+func (a *TyposquattingAPIService) TyposquattingV31Execute(r TyposquattingAPITyposquattingV31Request) (*TyposquattingResponseV31, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *TyposquattingResponseV31
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TyposquattingAPIService.TyposquattingV31")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v3.1/domain/typos"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
